@@ -55,9 +55,18 @@ export async function submitEnquiry(
   });
 
   if (error) {
-    console.error("[enquiries] insert failed:", error.message);
-    // Still return ok so the user gets the WhatsApp fallback instead of a
-    // dead form; the error is logged server-side.
+    // Structured server-side log: the insert failed and the enquiry was not
+    // persisted. We still return ok so the user gets the WhatsApp fallback
+    // instead of a dead form — no enquiry is ever lost.
+    console.error(
+      "[enquiries] insert failed",
+      JSON.stringify({
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      }),
+    );
     return { ok: true, saved: false };
   }
 

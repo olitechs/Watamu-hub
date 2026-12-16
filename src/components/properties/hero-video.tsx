@@ -1,15 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
  * Hero background video with resilient playback.
  *
- * The hero is layered:
- *  - A static poster <Image> sits underneath and is ALWAYS visible, so the
- *    hero shows the coast scene from the first paint — before hydration,
+ * The hero is layered by <VideoHero>:
+ *  - A static poster <Image> sits underneath and is ALWAYS visible (LCP), so
+ *    the hero shows the coast scene from the first paint — before hydration,
  *    when autoplay is blocked, or under prefers-reduced-motion (where
  *    globals.css hides .hero-video entirely).
  *  - The <video> sits on top and is faded in only once it is genuinely
@@ -42,37 +41,25 @@ export function HeroVideo() {
   }, []);
 
   return (
-    <>
-      <Image
-        src="/videos/hero-poster.jpg"
-        alt=""
-        aria-hidden
-        width={1600}
-        height={900}
-        priority
-        sizes="100vw"
-        className="hero-poster absolute inset-0 -z-10 size-full object-cover"
-      />
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        poster="/videos/hero-poster.jpg"
-        aria-hidden
-        tabIndex={-1}
-        onPlaying={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        className={cn(
-          "hero-video absolute inset-0 -z-10 size-full object-cover transition-opacity duration-700",
-          playing ? "opacity-100" : "opacity-0",
-        )}
-      >
-        <source src="/videos/watamu-coast-hero.webm" type="video/webm" />
-        <source src="/videos/watamu-coast-hero.mp4" type="video/mp4" />
-      </video>
-    </>
+    <video
+      ref={videoRef}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      poster="/videos/hero-poster.jpg"
+      aria-hidden
+      tabIndex={-1}
+      onPlaying={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      className={cn(
+        "hero-video absolute inset-0 -z-10 size-full object-cover transition-opacity duration-700",
+        playing ? "opacity-100" : "opacity-0",
+      )}
+    >
+      <source src="/videos/watamu-coast-hero.webm" type="video/webm" />
+      <source src="/videos/watamu-coast-hero.mp4" type="video/mp4" />
+    </video>
   );
 }

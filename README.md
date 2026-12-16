@@ -88,27 +88,52 @@ Open http://localhost:3000.
 
 ```
 watamu-hub/
-├── .github/                 # CI, issue and PR templates
-├── docs/                    # Brand guide and project docs
-├── public/brand/            # Logo, favicon, share images
+├── .github/                 # CI workflow
+├── docs/                    # Brand guide and project docs (PROPERTIES.md)
+├── public/                  # Static assets (images/, videos/)
 ├── supabase/
-│   ├── migrations/          # Versioned SQL schema
-│   └── seed.sql
+│   ├── migrations/          # Versioned SQL schema (0001, 0002, 0003, …)
+│   └── seed.sql             # Optional sample data
 └── src/
     ├── app/
-    │   ├── fundis/          # Directory, profile, join form
-    │   ├── status/          # Outage reports and vendors
-    │   ├── transport/       # Price table and drivers
-    │   ├── catch/           # Daily catch board
-    ├── villas/          # Public pages and owner dashboard
-│   ├── activities/        # Tourist activities page
-│   ├── properties/      # Real-estate landing page + [slug] detail pages
-    │   ├── admin/           # Approvals and moderation
-    │   └── api/             # votes, reports, ical, cron
-    ├── components/          # ui/, WhatsAppButton, ListingCard, Calendar
-    ├── lib/                 # supabase/, whatsapp, ical, phone, ratelimit
-    ├── types/
-    └── middleware.ts        # Route protection
+    │   ├── (root)           # layout.tsx, page.tsx (home), globals.css, favicon.ico
+    │   ├── sitemap.ts       # sitemap.xml
+    │   ├── robots.ts        # robots.txt
+    │   ├── not-found.tsx    # branded 404
+    │   ├── error.tsx        # branded error boundary + retry
+    │   ├── loading.tsx      # root loading skeleton
+    │   ├── activities/      # tourist activities index + [slug] detail
+    │   ├── properties/      # real-estate landing page + [slug] detail + actions
+    │   ├── status/          # outage reports + submit action
+    │   ├── transport/       # price table and drivers
+    │   └── villas/          # stub — calendar sync coming in Phase 5
+    ├── components/
+    │   ├── activities/      # activity card, filter tabs, lightbox, gallery
+    │   ├── properties/      # property card, hero video, enquiry form, agents…
+    │   ├── status/          # report form, report list
+    │   ├── reveal.tsx       # scroll-reveal
+    │   ├── site-footer.tsx
+    │   ├── site-header.tsx
+    │   └── whatsapp-button.tsx
+    ├── lib/
+    │   ├── supabase/        # server.ts (anon), admin.ts (service role), browser.ts
+    │   ├── activities.ts    # mock activity data + query helpers
+    │   ├── agents.ts        # mock agent data
+    │   ├── enquiry-schema.ts
+    │   ├── jsonld.ts
+    │   ├── lqip.ts          # generated blur-up placeholders
+    │   ├── phone.ts         # Kenyan +254 normalisation
+    │   ├── properties.ts    # mock property data + query helpers
+    │   ├── ratelimit.ts     # hashed-IP rate limiting via Supabase
+    │   ├── report-schema.ts
+    │   ├── status.ts        # mock outage reports + query helpers
+    │   ├── transport.ts     # mock fares/drivers + query helpers
+    │   ├── utils.ts
+    │   └── whatsapp.ts      # wa.me click-to-chat links
+    └── types/
+    (no middleware.ts — Next.js 16 deprecated middleware in favour of proxy.js;
+     Watamu Hub is a public site and does not use route protection yet.)
+└── scripts/                 # generate-lqip.mjs, gen-activity-placeholders.mjs
 ```
 
 ## Activities page

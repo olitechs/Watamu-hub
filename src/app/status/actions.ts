@@ -55,9 +55,18 @@ export async function submitReport(
   });
 
   if (error) {
-    console.error("[status] insert failed:", error.message);
-    // Keep the user on the success screen with the WhatsApp fallback rather
-    // than a dead form; the underlying error is logged server-side.
+    // Structured server-side log: the insert failed and the report was not
+    // persisted. We still return ok so the user gets the WhatsApp fallback
+    // instead of a dead form — no report is ever lost.
+    console.error(
+      "[status] insert failed",
+      JSON.stringify({
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      }),
+    );
     return { ok: true, saved: false };
   }
 

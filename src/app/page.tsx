@@ -26,7 +26,7 @@ const modules = [
     icon: Anchor,
     title: "Villa Sync",
     body: "One live calendar merging Airbnb, Booking.com and manual bookings for villa owners.",
-    live: true,
+    live: false,
     accent: "bg-lagoon text-white",
   },
   {
