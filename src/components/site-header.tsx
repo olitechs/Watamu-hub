@@ -11,10 +11,17 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/properties", label: "Properties" },
   { href: "/activities", label: "Activities" },
+  { href: "/fundis", label: "Fundis" },
   { href: "/status", label: "Status" },
   { href: "/transport", label: "Transport" },
   { href: "/villas", label: "Villas" },
 ];
+
+/** Home is exact-match; other sections stay active on their detail routes. */
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 /**
  * Sticky site header. Transparent over the video hero, then turns into a
@@ -63,28 +70,31 @@ export function SiteHeader() {
           Watamu<span className="text-lagoon">Hub</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-7">
+        <nav aria-label="Main" className="hidden items-center gap-4 md:flex lg:gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
+              aria-current={isActive(pathname, link.href) ? "page" : undefined}
               className={cn(
                 "text-sm font-medium transition-colors hover:underline hover:underline-offset-4",
                 overHero ? "text-white/90 hover:text-white" : "text-night/80 hover:text-night",
-                pathname === link.href && (overHero ? "text-white" : "text-night"),
-                pathname === link.href &&
+                isActive(pathname, link.href) && (overHero ? "text-white" : "text-night"),
+                isActive(pathname, link.href) &&
                   "underline decoration-coral decoration-2 underline-offset-4",
               )}
             >
               {link.label}
             </Link>
           ))}
-          <WhatsAppButton
-            size="sm"
-            className={cn(overHero && "border-white/40 bg-white/15 text-white backdrop-blur")}
-          >
-            Chat with an agent
-          </WhatsAppButton>
+          <span className="hidden lg:inline-flex">
+            <WhatsAppButton
+              size="sm"
+              className={cn(overHero && "border-white/40 bg-white/15 text-white backdrop-blur")}
+            >
+              Chat with an agent
+            </WhatsAppButton>
+          </span>
         </nav>
 
         <button
@@ -117,7 +127,7 @@ export function SiteHeader() {
                 onClick={() => setMenuOpen(false)}
                 className={cn(
                   "rounded-md px-3 py-2.5 text-base font-medium text-night hover:bg-lagoon/10",
-                  pathname === link.href && "bg-lagoon/10 text-lagoon",
+                  isActive(pathname, link.href) && "bg-lagoon/10 text-lagoon",
                 )}
               >
                 {link.label}

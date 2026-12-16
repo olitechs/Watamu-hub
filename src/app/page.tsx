@@ -30,11 +30,11 @@ const modules = [
     accent: "bg-lagoon text-white",
   },
   {
-    href: "#",
+    href: "/fundis",
     icon: CheckCircle2,
     title: "Fundi Finder",
     body: "Plumbers, electricians and cleaners who actually show up.",
-    live: false,
+    live: true,
     accent: "bg-sun text-night",
   },
   {
@@ -65,8 +65,8 @@ const modules = [
 
 /**
  * Watamu Hub home page. Kept intentionally lean: cinematic video hero,
- * the module grid (Properties, Villa Sync, Status Board and Transport Guide
- * are live), and a featured strip that routes into /properties.
+ * the module grid (Activities, Properties, Fundi Finder, Status Board and
+ * Transport Guide are live), and a featured strip that routes into /properties.
  *
  * Hero video:
  *  - Uses the same existing coast hero video as /properties
@@ -122,7 +122,7 @@ export default function HomePage() {
               Everything Watamu, in one calm place
             </h2>
             <p className="mt-3 max-w-xl text-night/70">
-              Six tools, each built to run itself. Three are live today.
+              Seven tools, each built to run itself. Five are live today.
             </p>
           </Reveal>
 

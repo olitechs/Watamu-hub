@@ -104,12 +104,14 @@ watamu-hub/
     │   ├── loading.tsx      # root loading skeleton
     │   ├── activities/      # tourist activities index + [slug] detail
     │   ├── properties/      # real-estate landing page + [slug] detail + actions
+    │   ├── fundis/          # Fundi Finder directory, [slug] profile, join form + actions
     │   ├── status/          # outage reports + submit action
     │   ├── transport/       # price table and drivers
     │   └── villas/          # stub — calendar sync coming in Phase 5
     ├── components/
     │   ├── activities/      # activity card, filter tabs, lightbox, gallery
     │   ├── properties/      # property card, hero video, enquiry form, agents…
+    │   ├── fundis/          # fundi card, vote widget, join form
     │   ├── status/          # report form, report list
     │   ├── reveal.tsx       # scroll-reveal
     │   ├── site-footer.tsx
@@ -120,6 +122,8 @@ watamu-hub/
     │   ├── activities.ts    # mock activity data + query helpers
     │   ├── agents.ts        # mock agent data
     │   ├── enquiry-schema.ts
+    │   ├── fundi-schema.ts  # Fundi join validation + photo limits
+    │   ├── fundis.ts        # Fundi queries, filters and mock fallback
     │   ├── jsonld.ts
     │   ├── lqip.ts          # generated blur-up placeholders
     │   ├── phone.ts         # Kenyan +254 normalisation
@@ -240,6 +244,35 @@ JSON-LD, and an `ItemList` on the index page.
 step-by-step swap (queries, types, and the enquiry table migration
 `supabase/migrations/0002_property_enquiries.sql`).
 
+## Fundi Finder
+
+The `/fundis` route is a neighbour-vetted directory of Watamu tradespeople
+(plumbers, electricians, cleaners, …), and it is linked from the header,
+footer and home page module grid.
+
+**What's on it**
+
+1. **`/fundis` directory** — approved profiles from the phone-free
+   `fundis_public` view with server-rendered `?trade=&area=` filters (linkable
+   and shareable) and a mock fallback when Supabase is not configured.
+2. **`/fundis/[slug]` profile** — bio, areas, languages, cached score,
+   `LocalBusiness` JSON-LD (no phone), "Showed up" / "Didn't show up" voting
+   and a prefilled "Chat on WhatsApp" button. The phone number is fetched
+   server-side with the service-role client only to build the wa.me link and
+   is never rendered as text or exposed through any public view or RPC.
+3. **`/fundis/join` application form** — Zod-validated, +254 phone
+   normalisation, optional photo upload (JPG/PNG/WebP, 5 MB max) to the public
+   `fundi-photos` Storage bucket, rate-limited per IP, and a WhatsApp fallback
+   if Supabase is unreachable. New profiles start `pending` until an admin
+   approves them.
+4. **Voting** — `voteFundi` server action identifies voters by a salted
+   SHA-256 hash of their IP (never raw), rate-limits per IP (20 votes / 10 min)
+   and calls the `cast_fundi_vote` RPC, which upserts one vote per
+   `(fundi_id, voter_hash)` and recomputes the cached `fundis.score`.
+
+Migration: `supabase/migrations/0006_fundis.sql`. Sample profiles live at the
+end of `supabase/seed.sql` (`// TODO verify` — illustrative content).
+
 ## Data and security
 
 - Row Level Security on every table. The public reads approved rows only.
@@ -250,7 +283,7 @@ step-by-step swap (queries, types, and the enquiry table migration
 
 ## Roadmap
 
-- [ ] **Phase 1:** Foundation, auth, Fundi Finder
+- [x] **Phase 1:** Foundation, auth, Fundi Finder
 - [x] **Phase 2:** Status Board and Transport Guide
 - [ ] **Phase 3:** Catch Board
 - [ ] **Phase 4:** Villa Sync (iCal merge, owner dashboard)

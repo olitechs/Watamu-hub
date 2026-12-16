@@ -1,9 +1,9 @@
 -- supabase/seed.sql
 --
--- Sample data for the Watamu Hub /properties module.
--- Run after the migrations (0001, 0002, 0003, 0004) in order.
+-- Sample data for the Watamu Hub modules (properties, transport, fundis).
+-- Run after the migrations (0001–0006) in order.
 --
-// TODO verify: prices, agent contact numbers and property details with the
+-- TODO verify: prices, agent contact numbers and property details with the
 // listing agent before going live. All property content below is illustrative
 // demo data.
 
@@ -73,3 +73,73 @@ values
   ('44444444-4444-4444-4444-444444444402', 'Mwanaisha Boda', 'Boda boda · Watamu, Mida & Araha', 'Watamu town stage', 'Kiswahili · basic English', 'Knows every shortcut to Mida Creek; helmet always on.', true),
   ('44444444-4444-4444-4444-444444444403', 'Coast Driver (Juma)', 'Private car · villas, airport, day trips', 'Mobile — books through the hub', 'English · Kiswahili · German (basic)', 'The name villas mention for 4am airport transfers.', true)
 on conflict (id) do nothing;
+
+-- Fundi Finder — illustrative demo profiles. TODO verify: names, trades,
+-- areas, bios and phone numbers are placeholder content; confirm with each
+-- fundi before going live. Phones are normalised to +254 and are never
+-- exposed through the public `fundis_public` view.
+insert into public.fundis (id, slug, name, trade, areas, languages, bio, phone, photo_path, status, score)
+values
+  ('55555555-5555-5555-5555-555555555501', 'juma-kaingu-plumber', 'Juma Kaingu', 'Plumber',
+   ARRAY['Watamu town', 'Turtle Bay', 'Jacaranda'], ARRAY['English', 'Kiswahili'],
+   'Fixes burst pipes, blocked drains, pumps and tank fittings across Watamu. Brings his own tools and walks you through what went wrong before he leaves.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555502', 'grace-wanjiru-electrician', 'Grace Wanjiru', 'Electrician',
+   ARRAY['Watamu Beach', 'Blue Lagoon', 'Watamu town'], ARRAY['English', 'Kiswahili'],
+   'Certified electrician for villa rewiring, sockets, lighting, solar inverters and generator changeovers. Clean, tidy work and clear quotes before starting.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555503', 'mary-muthoni-cleaner', 'Mary Muthoni', 'Cleaner',
+   ARRAY['Watamu Beach', 'Turtle Bay', 'Blue Lagoon', 'Local Ocean'], ARRAY['Kiswahili', 'English'],
+   'Reliable villa and holiday-home cleaning — deep cleans between guests, linen changes, poolside tidying and regular weekly upkeep. Brings a small team for big houses.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555504', 'said-omar-mason', 'Said Omar', 'Mason',
+   ARRAY['Mida Creek', 'Araha', 'Watamu town'], ARRAY['Kiswahili', 'English'],
+   'Builds boundary walls, repairs plaster, lays paving and handles small concrete jobs. Used to working on sandy coastal plots and matching coral-stone finishes.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555505', 'peter-mwangi-carpenter', 'Peter Mwangi', 'Carpenter',
+   ARRAY['Watamu town', 'Jacaranda', 'Turtle Bay'], ARRAY['English', 'Kiswahili'],
+   'Repairs doors, windows, roofs and built-in furniture, and makes custom beds and shelving in hardwood or mahogany. Small repairs or full fits-outs welcome.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555506', 'amina-hassan-painter', 'Amina Hassan', 'Painter',
+   ARRAY['Turtle Bay', 'Watamu Beach', 'Blue Lagoon'], ARRAY['Kiswahili', 'English'],
+   'Interior and exterior painting for villas and apartments — prep, filling and two coats done properly. Advises on colours that hold up in coastal salt air.',
+   '+254745043121', null, 'approved', 0),
+  ('55555555-5555-5555-5555-555555555507', 'daniel-kiprop-gardener', 'Daniel Kiprop', 'Gardener',
+   ARRAY['Mida Creek', 'Local Ocean', 'Watamu Beach'], ARRAY['Kiswahili', 'English'],
+   'Keeps gardens looking sharp: mowing, palm trimming, hedging, irrigation checks and seasonal planting. Knows which plants thrive on the sandy Watamu soil.',
+   '+254745043121', null, 'approved', 0)
+on conflict (id) do nothing;
+
+-- Demo votes so the cached score equals the vote tally. The voter hashes are
+-- synthetic MD5 pairs (64 hex chars) — never real identifiers.
+insert into public.fundi_votes (fundi_id, voter_hash, value)
+select
+  f.id,
+  md5(f.id::text || g::text) || md5(g::text || f.id::text),
+  1
+from (values
+  ('55555555-5555-5555-5555-555555555501'::uuid, 8),
+  ('55555555-5555-5555-5555-555555555502'::uuid, 6),
+  ('55555555-5555-5555-5555-555555555503'::uuid, 7),
+  ('55555555-5555-5555-5555-555555555504'::uuid, 4),
+  ('55555555-5555-5555-5555-555555555505'::uuid, 3),
+  ('55555555-5555-5555-5555-555555555506'::uuid, 2),
+  ('55555555-5555-5555-5555-555555555507'::uuid, 5)
+) as f(id, votes)
+cross join generate_series(1, f.votes) as g
+on conflict (fundi_id, voter_hash) do nothing;
+
+update public.fundis f
+set score = coalesce(
+  (select sum(v.value)::integer from public.fundi_votes v where v.fundi_id = f.id),
+  0
+)
+where f.id in (
+  '55555555-5555-5555-5555-555555555501',
+  '55555555-5555-5555-5555-555555555502',
+  '55555555-5555-5555-5555-555555555503',
+  '55555555-5555-5555-5555-555555555504',
+  '55555555-5555-5555-5555-555555555505',
+  '55555555-5555-5555-5555-555555555506',
+  '55555555-5555-5555-5555-555555555507'
+);

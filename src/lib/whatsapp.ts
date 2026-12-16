@@ -44,6 +44,38 @@ export function statusWhatsappMessage(details: {
   return lines.join("\n");
 }
 
+/** Prefilled "I found you on Fundi Finder" chat for a fundi profile. */
+export function fundiWhatsappMessage(fundi: {
+  name: string;
+  trade: string;
+  areas: string[];
+}): string {
+  const area = fundi.areas[0] ?? "Watamu";
+  return `Hello ${fundi.name} 👋 I found your profile on Watamu Hub Fundi Finder. I'm looking for a ${fundi.trade.toLowerCase()} in ${area}. Are you available?`;
+}
+
+/** Prefilled Fundi Finder application used by the join-form WhatsApp fallback. */
+export function fundiJoinWhatsappMessage(details: {
+  name: string;
+  trade: string;
+  areas: string;
+  languages?: string;
+  bio: string;
+  phone: string;
+}): string {
+  const lines = [
+    "Hello Watamu Hub 👋 I'd like to join Fundi Finder.",
+    "",
+    `Name: ${details.name}`,
+    `Trade: ${details.trade}`,
+    `Phone: ${details.phone}`,
+    `Areas: ${details.areas}`,
+  ];
+  if (details.languages) lines.push(`Languages: ${details.languages}`);
+  if (details.bio) lines.push("", details.bio);
+  return lines.join("\n");
+}
+
 /** Prefilled enquiry summary used by the "Continue on WhatsApp" fallback. */
 export function enquiryWhatsappMessage(details: {
   name: string;

@@ -59,6 +59,16 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link className="text-white/70 hover:text-white hover:underline hover:underline-offset-4" href="/fundis">
+                  Fundi Finder
+                </Link>
+              </li>
+              <li>
+                <Link className="text-white/70 hover:text-white hover:underline hover:underline-offset-4" href="/fundis/join">
+                  Join as a fundi
+                </Link>
+              </li>
+              <li>
                 <Link className="text-white/70 hover:text-white hover:underline hover:underline-offset-4" href="/properties#enquire">
                   Book a viewing
                 </Link>

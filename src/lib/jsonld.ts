@@ -65,6 +65,39 @@ export function buildListingJsonLd(property: {
 
 export { buildAgencyJsonLd as buildEnquiryJsonLd };
 
+/**
+ * LocalBusiness JSON-LD for /fundis/[slug] profiles.
+ * Phone is deliberately omitted — the public structured data must not leak
+ * numbers beyond the click-to-chat link.
+ */
+export function buildFundiJsonLd(fundi: {
+  name: string;
+  slug: string;
+  trade: string;
+  bio: string;
+  areas: string[];
+  languages: string[];
+  photoUrl?: string | null;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: fundi.name,
+    description: fundi.bio,
+    url: `/fundis/${fundi.slug}`,
+    ...(fundi.photoUrl ? { image: fundi.photoUrl } : {}),
+    knowsAbout: fundi.trade,
+    knowsLanguage: fundi.languages,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Watamu",
+      addressRegion: "Kilifi County",
+      addressCountry: "KE",
+    },
+    areaServed: fundi.areas.map((area) => ({ "@type": "Place", name: area })),
+  };
+}
+
 /** TouristAttraction JSON-LD for /activities/[slug] detail pages. No price or offers. */
 export function buildTouristAttractionJsonLd({
   title,
