@@ -88,6 +88,11 @@ export function SiteFooter() {
                   Transport Guide
                 </Link>
               </li>
+              <li>
+                <Link className="text-white/70 hover:text-white hover:underline hover:underline-offset-4" href="/catch">
+                  Catch Board
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/fundis", label: "Fundis" },
   { href: "/status", label: "Status" },
   { href: "/transport", label: "Transport" },
+  { href: "/catch", label: "Catch" },
   { href: "/villas", label: "Villas" },
 ];
 
@@ -70,7 +71,7 @@ export function SiteHeader() {
           Watamu<span className="text-lagoon">Hub</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-4 md:flex lg:gap-6">
+        <nav aria-label="Main" className="hidden items-center gap-3 md:flex lg:gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}

@@ -102,17 +102,21 @@ watamu-hub/
     │   ├── not-found.tsx    # branded 404
     │   ├── error.tsx        # branded error boundary + retry
     │   ├── loading.tsx      # root loading skeleton
+    │   ├── api/
+    │   │   └── cron/purge/  # cron endpoint: purge expired rows + orphaned photos
     │   ├── activities/      # tourist activities index + [slug] detail
     │   ├── properties/      # real-estate landing page + [slug] detail + actions
     │   ├── fundis/          # Fundi Finder directory, [slug] profile, join form + actions
     │   ├── status/          # outage reports + submit action
     │   ├── transport/       # price table and drivers
+    │   ├── catch/           # Catch Board: today's fish board + post-catch form + action
     │   └── villas/          # stub — calendar sync coming in Phase 5
     ├── components/
     │   ├── activities/      # activity card, filter tabs, lightbox, gallery
     │   ├── properties/      # property card, hero video, enquiry form, agents…
     │   ├── fundis/          # fundi card, vote widget, join form
     │   ├── status/          # report form, report list
+    │   ├── catch/           # catch card, post-catch form
     │   ├── reveal.tsx       # scroll-reveal
     │   ├── site-footer.tsx
     │   ├── site-header.tsx
@@ -121,6 +125,8 @@ watamu-hub/
     │   ├── supabase/        # server.ts (anon), admin.ts (service role), browser.ts
     │   ├── activities.ts    # mock activity data + query helpers
     │   ├── agents.ts        # mock agent data
+    │   ├── catch-schema.ts  # Catch listing validation + photo limits
+    │   ├── catch.ts         # Catch Board queries, grouping, freshness + mock fallback
     │   ├── enquiry-schema.ts
     │   ├── fundi-schema.ts  # Fundi join validation + photo limits
     │   ├── fundis.ts        # Fundi queries, filters and mock fallback
@@ -273,6 +279,56 @@ footer and home page module grid.
 Migration: `supabase/migrations/0006_fundis.sql`. Sample profiles live at the
 end of `supabase/seed.sql` (`// TODO verify` — illustrative content).
 
+## Catch Board
+
+The `/catch` route is today's fresh fish and market-price board for Watamu,
+linked from the header, footer, home page module grid and sitemap.
+
+**What's on it**
+
+1. **Today's board** — approved, non-expired listings from the phone-free
+   `catch_listings_public` view, grouped by landing site (default) or species
+   via the shareable `?group=species` query param. Each card shows the species,
+   price per kg, quantity available, seller name, landing site, a **freshness
+   label** derived from `created_at` ("45 min ago", "3 hrs ago", …) and a
+   prefilled "Chat on WhatsApp" button. Phone numbers are never rendered as
+   text — the server reads them with the service-role client only to build the
+   wa.me link; if the service-role key is unavailable the card shows "WhatsApp
+   contact unavailable right now". Mock fallback listings keep `npm run dev`
+   working with an empty `.env.local`; an empty configured database stays
+   empty (no mock leak onto a real board).
+2. **Reads filter `expires_at > now()`** — the view filters to non-expired
+   rows and the query adds `.gt("expires_at", nowIso)` plus an app-side
+   expiry check, so the board is correct even if the purge job has not run
+   yet. The cached read (`unstable_cache`, tag `catch-listings`, 60 s) is
+   revalidated on new posts and after the purge.
+3. **"Post today's catch" form** (`#post-catch`) — Zod-validated (seller
+   name, +254 phone, species, price per kg in whole KES, quantity in kg,
+   landing site), optional photo upload (JPG/PNG/WebP, 5 MB max) to the public
+   `catch-photos` Storage bucket (`catches/<uuid>.<ext>`), rate-limited per
+   hashed IP (5 posts / 10 min), and a prefilled WhatsApp fallback when
+   Supabase is unavailable. There is no account or approval step: submissions
+   are **auto-approved** and expire 24 hours after posting
+   (`expires_at default now() + interval '24 hours'`).
+4. **`GET /api/cron/purge`** — protected by
+   `Authorization: Bearer ${CRON_SECRET}` (timing-safe compare; returns `401`
+   when the bearer token is missing/wrong and `503` when `CRON_SECRET` or the
+   service-role key is not configured). It physically deletes expired
+   `catch_listings` (returning `photo_path`) and expired `status_reports`,
+   removes the purged photos plus orphaned files in `catch-photos/catches`
+   older than a 1-hour grace period (paginated Storage list + DB reference
+   check), revalidates the `catch-listings` tag, and returns JSON counts
+   (`deletedCatches`, `deletedStatusReports`, `deletedPhotos`,
+   `purgedOrphanPhotos`). Scheduling via Vercel Cron / `vercel.json` is wired
+   up in Phase 6.
+
+Migration: `supabase/migrations/0007_catch_listings.sql` (table, phone-free
+`catch_listings_public` view, RLS: anon/authenticated INSERT forced to
+`status = 'approved'` with a maximum 24-hour window, admin select/update/delete,
+public `catch-photos` bucket with 5 MB / JPEG-PNG-WebP limits). Sample listings
+live at the end of `supabase/seed.sql` (`// TODO verify` — illustrative
+content; mock listings/suggestions in `src/lib/catch.ts` are likewise marked).
+
 ## Data and security
 
 - Row Level Security on every table. The public reads approved rows only.
@@ -285,7 +341,7 @@ end of `supabase/seed.sql` (`// TODO verify` — illustrative content).
 
 - [x] **Phase 1:** Foundation, auth, Fundi Finder
 - [x] **Phase 2:** Status Board and Transport Guide
-- [ ] **Phase 3:** Catch Board
+- [x] **Phase 3:** Catch Board
 - [ ] **Phase 4:** Villa Sync (iCal merge, owner dashboard)
 - [ ] **Later:** Swahili toggle, PWA install, featured/verified listings, M-Pesa payments
 

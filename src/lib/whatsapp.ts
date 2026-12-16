@@ -76,6 +76,41 @@ export function fundiJoinWhatsappMessage(details: {
   return lines.join("\n");
 }
 
+/** Prefilled "is this still available?" chat for a Catch Board listing. */
+export function catchWhatsappMessage(listing: {
+  sellerName: string;
+  species: string;
+  pricePerKg: number;
+  quantityKg: number;
+  landingSite: string;
+}): string {
+  const quantity = Number.isInteger(listing.quantityKg)
+    ? listing.quantityKg
+    : listing.quantityKg.toFixed(1).replace(/\.0$/, "");
+  return `Hello ${listing.sellerName} 👋 I saw your ${listing.species} listing on Watamu Hub Catch Board — ${quantity} kg at KES ${Math.round(listing.pricePerKg)}/kg from ${listing.landingSite}. Is it still available?`;
+}
+
+/** Prefilled Catch Board post used by the form's WhatsApp fallback. */
+export function catchPostWhatsappMessage(details: {
+  sellerName: string;
+  phone: string;
+  species: string;
+  pricePerKg: string;
+  quantityKg: string;
+  landingSite: string;
+}): string {
+  return [
+    "Hello Watamu Hub 👋 I'd like to post today's catch.",
+    "",
+    `Name: ${details.sellerName}`,
+    `Phone: ${details.phone}`,
+    `Species: ${details.species}`,
+    `Price: KES ${details.pricePerKg} per kg`,
+    `Quantity: ${details.quantityKg} kg`,
+    `Landing site: ${details.landingSite}`,
+  ].join("\n");
+}
+
 /** Prefilled enquiry summary used by the "Continue on WhatsApp" fallback. */
 export function enquiryWhatsappMessage(details: {
   name: string;

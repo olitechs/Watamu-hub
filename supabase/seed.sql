@@ -1,7 +1,7 @@
 -- supabase/seed.sql
 --
--- Sample data for the Watamu Hub modules (properties, transport, fundis).
--- Run after the migrations (0001–0006) in order.
+-- Sample data for the Watamu Hub modules (properties, transport, fundis, catch).
+-- Run after the migrations (0001–0007) in order.
 --
 -- TODO verify: prices, agent contact numbers and property details with the
 // listing agent before going live. All property content below is illustrative
@@ -143,3 +143,18 @@ where f.id in (
   '55555555-5555-5555-5555-555555555506',
   '55555555-5555-5555-5555-555555555507'
 );
+
+-- Catch Board — illustrative demo listings (approved, live for 24 hours from
+-- when the seed runs). TODO verify: seller names, species, prices, quantities
+-- and landing sites are placeholder content; confirm real market prices with
+-- Watamu fishermen / traders before going live. Phones are stored in +254
+-- format and are never exposed through the public `catch_listings_public` view.
+insert into public.catch_listings (id, seller_name, phone, species, price_per_kg, quantity_kg, landing_site, photo_path, status, created_at, expires_at)
+values
+  ('66666666-6666-6666-6666-666666666601', 'Ali Bakari', '+254745043121', 'Red snapper', 900, 12.00, 'Watamu Fish Market', null, 'approved', now() - interval '45 minutes', now() + interval '24 hours'),
+  ('66666666-6666-6666-6666-666666666602', 'Fatuma Juma', '+254745043121', 'Kingfish', 700, 8.50, 'Watamu Fish Market', null, 'approved', now() - interval '1 hour 25 minutes', now() + interval '24 hours'),
+  ('66666666-6666-6666-6666-666666666603', 'Hassan Mwinyi', '+254745043121', 'Octopus', 650, 5.00, 'Mida Creek', null, 'approved', now() - interval '2 hours 10 minutes', now() + interval '24 hours'),
+  ('66666666-6666-6666-6666-666666666604', 'Zainab Ali', '+254745043121', 'Prawns', 1200, 3.50, 'Mida Creek', null, 'approved', now() - interval '3 hours 30 minutes', now() + interval '24 hours'),
+  ('66666666-6666-6666-6666-666666666605', 'Salim Said', '+254745043121', 'Rabbitfish', 500, 15.00, 'Uyombo', null, 'approved', now() - interval '5 hours', now() + interval '24 hours'),
+  ('66666666-6666-6666-6666-666666666606', 'Mariam Omar', '+254745043121', 'Crab', 550, 6.00, 'Watamu Fish Market', null, 'approved', now() - interval '6 hours 30 minutes', now() + interval '24 hours')
+on conflict (id) do nothing;

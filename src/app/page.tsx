@@ -54,19 +54,20 @@ const modules = [
     accent: "bg-lagoon-soft text-night",
   },
   {
-    href: "#",
+    href: "/catch",
     icon: Fish,
     title: "Catch Board",
-    body: "Today's fresh fish and market prices, auto-refreshed daily.",
-    live: false,
+    body: "Today's fresh fish and market prices — posted by local sellers, gone after 24 hours.",
+    live: true,
     accent: "bg-sun text-night",
   },
 ];
 
 /**
  * Watamu Hub home page. Kept intentionally lean: cinematic video hero,
- * the module grid (Activities, Properties, Fundi Finder, Status Board and
- * Transport Guide are live), and a featured strip that routes into /properties.
+ * the module grid (Activities, Properties, Fundi Finder, Status Board,
+ * Transport Guide and Catch Board are live), and a featured strip that routes
+ * into /properties.
  *
  * Hero video:
  *  - Uses the same existing coast hero video as /properties
@@ -122,7 +123,7 @@ export default function HomePage() {
               Everything Watamu, in one calm place
             </h2>
             <p className="mt-3 max-w-xl text-night/70">
-              Seven tools, each built to run itself. Five are live today.
+              Seven tools, each built to run itself. Six are live today.
             </p>
           </Reveal>
 
