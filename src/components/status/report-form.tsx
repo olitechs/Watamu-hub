@@ -84,6 +84,13 @@ export function ReportForm() {
   const errorFor = (field: string) =>
     clientErrors[field] ?? serverErrors?.[field]?.[0];
 
+  // Form-level errors (e.g. rate limiting) aren't tied to a single field.
+  const fieldKeys = ["utility", "kind", "phone", "area", "note"];
+  const formErrors = Object.keys(serverErrors ?? {}).filter(
+    (k) => !fieldKeys.includes(k),
+  );
+  const formError = formErrors.flatMap((k) => serverErrors![k]).join(" ");
+
   if (result?.ok) {
     return (
       <div
@@ -140,6 +147,11 @@ export function ReportForm() {
       className="rounded-2xl border border-night/8 bg-white p-6 shadow-[0_8px_30px_rgb(11_42_60/0.06)] sm:p-8"
       aria-describedby="report-intro"
     >
+      {formError && (
+        <p role="alert" className="mb-4 text-sm text-coral rounded-xl border border-coral/20 bg-coral/5 px-4 py-3">
+          {formError}
+        </p>
+      )}
       <p id="report-intro" className="sr-only">
         Report an outage or confirm a supply is back. Area and kind are
         required; your phone number is optional and normalised to +254.

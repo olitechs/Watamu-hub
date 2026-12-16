@@ -6,6 +6,9 @@
  * real team data (or a Supabase `agents` table) before going live.
  */
 
+import { getSupabaseServer } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+
 export interface Agent {
   id: string;
   name: string;
@@ -20,6 +23,84 @@ export interface Agent {
   /** Digits-only number with country code for wa.me links. */
   whatsappNumber: string;
 }
+
+interface AgentRow {
+  id: string;
+  name: string;
+  initials: string;
+  role: string;
+  languages: string[];
+  areas: string[];
+  blurb: string | null;
+  whatsapp_number: string;
+  is_active: boolean;
+}
+
+function toAgent(row: AgentRow): Agent {
+  return {
+    id: row.id,
+    name: row.name,
+    initials: row.initials,
+    role: row.role,
+    languages: row.languages ?? [],
+    areas: row.areas ?? [],
+    blurb: row.blurb ?? "",
+    whatsappNumber: row.whatsapp_number,
+  };
+}
+
+async function fetchAgentsFromDb(): Promise<Agent[]> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("agents")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (!error && data) return data.map(toAgent);
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return [...agents];
+}
+
+/**
+ * Fetch agents from Supabase (active only via RLS), falling back to the
+ * seeded mock data when Supabase is not configured.
+ * Cached longer (agents change rarely) and tagged for revalidation.
+ */
+export const fetchAgents = unstable_cache(
+  fetchAgentsFromDb,
+  ["agents"],
+  { revalidate: 300, tags: ["agents"] },
+);
+
+async function getAgentFromDb(id: string): Promise<Agent | undefined> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("agents")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (!error && data) return toAgent(data);
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return agents.find((a) => a.id === id);
+}
+
+/**
+ * Fetch a single agent by id from Supabase, falling back to the mock data.
+ */
+export const getAgent = unstable_cache(
+  getAgentFromDb,
+  ["agent"],
+  { revalidate: 300, tags: ["agents"] },
+);
 
 export const agents: Agent[] = [
   {
@@ -53,7 +134,3 @@ export const agents: Agent[] = [
     whatsappNumber: "254745043121",
   },
 ];
-
-export function getAgent(id: string): Agent | undefined {
-  return agents.find((a) => a.id === id);
-}

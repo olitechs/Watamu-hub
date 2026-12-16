@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Droplets, Flame, Zap } from "lucide-react";
-import type { OutageReport, Utility } from "@/lib/status";
+import type { StatusReport, Utility } from "@/lib/status";
 import { ageLabel, utilityMeta } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
 interface ReportListProps {
-  reports: OutageReport[];
+  reports: StatusReport[];
 }
 
 const utilityIcon: Record<Utility, typeof Droplets> = {

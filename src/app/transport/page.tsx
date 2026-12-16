@@ -13,9 +13,9 @@ import { Reveal } from "@/components/reveal";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import {
   boatRoutes,
-  drivers,
+  fetchDrivers,
+  fetchRoadRoutes,
   modeCards,
-  roadRoutes,
   type RoadMode,
 } from "@/lib/transport";
 
@@ -58,10 +58,13 @@ const promises = [
 
 /**
  * Transport Guide module (Phase 2): road fare table, boat transfers,
- * mode-by-mode tips and named drivers. All fares are indicative demo data
- * (`// TODO verify` in `src/lib/transport.ts`).
+ * mode-by-mode tips and named drivers. Road fares and drivers are read from
+ * Supabase when configured (mock data fallback); fares are indicative demo
+ * data (`// TODO verify` in `src/lib/transport.ts`).
  */
-export default function TransportPage() {
+export default async function TransportPage() {
+  const roadRoutes = await fetchRoadRoutes();
+  const driversList = await fetchDrivers();
   return (
     <>
       {/* Hero */}
@@ -312,7 +315,7 @@ export default function TransportPage() {
           </Reveal>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            {drivers.map((d, i) => (
+            {driversList.map((d, i) => (
               <Reveal key={d.id} delay={i * 80}>
                 <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
                   <h3 className="font-heading text-lg font-semibold text-white">

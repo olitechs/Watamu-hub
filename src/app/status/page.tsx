@@ -8,7 +8,7 @@ import { ReportList } from "@/components/status/report-list";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import {
   ageLabel,
-  outageReports,
+  fetchStatusReports,
   utilityMeta,
   utilityOverview,
   vendors,
@@ -60,9 +60,10 @@ const isUtility = (v: string | undefined): v is Utility =>
   v === "water" || v === "power" || v === "gas";
 
 /**
- * Status Board module (Phase 2). Reports are seeded mock data with TTLs;
- * the list client component auto-expires stale entries, and the report
- * form saves to Supabase when configured (WhatsApp fallback otherwise).
+ * Status Board module. Reports are read from Supabase (the phone-free,
+ * non-expired `status_reports_public` view) when configured, falling back to
+ * seeded mock data. Age is computed from `created_at` and entries drop off
+ * the board once their window passes.
  */
 export default async function StatusPage({
   searchParams,
@@ -71,12 +72,8 @@ export default async function StatusPage({
 }) {
   const { utility } = await searchParams;
   const activeFilter = isUtility(utility) ? utility : "all";
-  const overview = utilityOverview();
-
-  const visibleReports =
-    activeFilter === "all"
-      ? outageReports
-      : outageReports.filter((r) => r.utility === activeFilter);
+  const reports = await fetchStatusReports(activeFilter);
+  const overview = utilityOverview(reports);
 
   return (
     <>
@@ -200,14 +197,14 @@ export default async function StatusPage({
           </Reveal>
 
           <div className="mt-8">
-            <ReportList reports={visibleReports} />
+            <ReportList reports={reports} />
           </div>
 
           <p className="mt-4 text-xs text-night/50">
-            Showing {visibleReports.length}{" "}
+            Showing {reports.length}{" "}
             {activeFilter === "all" ? "report(s)" : `${activeFilter} report(s)`}
-            {outageReports.length > 0 && (
-              <> · last confirmed: {ageLabel(Math.min(...outageReports.map((r) => r.ageHours)))}</>
+            {reports.length > 0 && (
+              <> · last confirmed: {ageLabel(Math.min(...reports.map((r) => r.ageHours)))}</>
             )}
           </p>
         </div>

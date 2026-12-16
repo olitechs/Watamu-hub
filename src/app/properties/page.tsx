@@ -6,7 +6,7 @@ import { VirtualTourPreview } from "@/components/properties/virtual-tour";
 import { TrustSection } from "@/components/properties/trust-section";
 import { AgentsSection } from "@/components/properties/agents-section";
 import { EnquiryForm } from "@/components/properties/enquiry-form";
-import { properties, filterProperties, type Property } from "@/lib/properties";
+import { fetchProperties, filterProperties } from "@/lib/properties";
 import { buildEnquiryJsonLd } from "@/lib/jsonld";
 
 export const metadata: Metadata = {
@@ -56,7 +56,8 @@ export default async function PropertiesPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const matches = filterProperties(properties, params);
+  const all = await fetchProperties();
+  const matches = filterProperties(all, params);
   const hasFilters = Boolean(params.area || params.type || params.budget);
 
   return (
@@ -96,7 +97,7 @@ export default async function PropertiesPage({
             Tap any WhatsApp button on this page — your message comes prefilled.
           </p>
           <div className="mt-10">
-            <EnquiryForm properties={properties as Property[]} />
+            <EnquiryForm properties={all} />
           </div>
         </div>
       </section>
@@ -109,7 +110,7 @@ export default async function PropertiesPage({
             "@context": "https://schema.org",
             "@type": "ItemList",
             name: "Watamu Hub featured properties",
-            itemListElement: properties.map((p, i) => ({
+            itemListElement: all.map((p, i) => ({
               "@type": "ListItem",
               position: i + 1,
               item: {

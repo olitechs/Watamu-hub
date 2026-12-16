@@ -1,7 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
+
 import { reportSchema } from "@/lib/report-schema";
 import { getSupabaseServer } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/ratelimit";
 
 export interface SubmitReportResult {
   ok: boolean;
@@ -13,10 +16,12 @@ export interface SubmitReportResult {
 /**
  * Submit a Status Board entry (outage or "it's back on").
  *
- * Target table: `status_reports` with RLS allowing anon INSERT (matching
- * `property_enquiries`). When Supabase env vars are absent the action
- * reports saved=false and the client falls back to WhatsApp, so the report
- * is never lost — same contract as the property enquiry action.
+ * Rate-limited by hashed IP (via Phase 0's enforce_rate_limit) so one user
+ * can't flood the board. Target table: `status_reports` with RLS allowing
+ * anon INSERT (matching `property_enquiries`). When Supabase env vars are
+ * absent the action reports saved=false and the client falls back to
+ * WhatsApp, so the report is never lost — same contract as the property
+ * enquiry action.
  */
 export async function submitReport(
   _prev: SubmitReportResult | null,
@@ -35,6 +40,26 @@ export async function submitReport(
       ok: false,
       saved: false,
       errors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  // Rate limit by hashed IP: 5 reports per minute per IP.
+  const headersList = await headers();
+  const forwarded = headersList.get("x-forwarded-for");
+  const ip = forwarded ? forwarded.split(",")[0].trim() : headersList.get("x-real-ip") ?? "unknown";
+  const { allowed } = await checkRateLimit({
+    action: "status-report",
+    key: ip,
+    max: 5,
+    windowSeconds: 60,
+  });
+  if (!allowed) {
+    return {
+      ok: false,
+      saved: false,
+      errors: {
+        _rate: ["You're submitting reports a little too fast. Please wait a moment, then try again."],
+      },
     };
   }
 

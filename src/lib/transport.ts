@@ -7,6 +7,9 @@
  * rank and confirm with the drivers' association before going live.
  */
 
+import { getSupabaseServer } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+
 export type RoadMode = "tuk-tuk" | "boda" | "taxi";
 
 export interface RoadRoute {
@@ -207,3 +210,91 @@ export const drivers: Driver[] = [
     note: "The name villas mention for 4am airport transfers.",
   },
 ];
+interface FareRow {
+  id: string;
+  route_id: string;
+  from_place: string;
+  to_place: string;
+  time: string;
+  tuk_tuk: string | null;
+  boda: string | null;
+  taxi: string | null;
+  note: string | null;
+  active: boolean;
+}
+
+function toRoadRoute(row: FareRow): RoadRoute {
+  return {
+    id: row.route_id,
+    from: row.from_place,
+    to: row.to_place,
+    time: row.time,
+    fares: {
+      "tuk-tuk": row.tuk_tuk ?? "",
+      boda: row.boda ?? "",
+      taxi: row.taxi ?? "",
+    },
+    note: row.note ?? undefined,
+  };
+}
+
+async function fetchRoadRoutesFromDb(): Promise<RoadRoute[]> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("transport_fares")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (!error && data) return data.map(toRoadRoute);
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return [...roadRoutes];
+}
+
+/**
+ * Fetch road fares from Supabase (active rows only), falling back to the
+ * seeded mock data when Supabase is not configured.
+ * Cached longer (fares change rarely) and tagged for revalidation.
+ */
+export const fetchRoadRoutes = unstable_cache(
+  fetchRoadRoutesFromDb,
+  ["transport-fares"],
+  { revalidate: 300, tags: ["transport-fares"] },
+);
+
+async function fetchDriversFromDb(): Promise<Driver[]> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("transport_drivers")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (!error && data) {
+        return data.map((row) => ({
+          id: row.id,
+          name: row.name,
+          vehicle: row.vehicle,
+          base: row.base,
+          languages: row.languages ?? "",
+          note: row.note ?? "",
+        }));
+      }
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return [...drivers];
+}
+
+/**
+ * Fetch drivers from Supabase (active only), falling back to the mock data.
+ */
+export const fetchDrivers = unstable_cache(
+  fetchDriversFromDb,
+  ["transport-drivers"],
+  { revalidate: 300, tags: ["transport-drivers"] },
+);

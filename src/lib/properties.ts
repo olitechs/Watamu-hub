@@ -9,6 +9,9 @@
  * query against a `properties` table (see docs/PROPERTIES.md).
  */
 
+import { getSupabaseServer } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+
 export type ListingStatus = "for-sale" | "for-rent" | "just-listed";
 export type PropertyType = "villa" | "house" | "apartment" | "land";
 
@@ -247,6 +250,115 @@ export const budgetBands: { value: string; label: string; min?: number; max?: nu
   { value: "20m-plus", label: "KES 20M+", min: 20_000_000 },
   { value: "rent-under-150k", label: "Rent under KES 150k / month", max: 150_000 },
 ];
+
+interface PropertyRow {
+  id: string;
+  slug: string;
+  title: string;
+  area: string;
+  type: PropertyType;
+  status: ListingStatus;
+  price_kes: number;
+  is_monthly: boolean;
+  beds: number | null;
+  baths: number | null;
+  size_sqm: number;
+  features: string[];
+  description: string;
+  has_virtual_tour: boolean;
+  agent_id: string;
+  image_src: string;
+  image_alt: string;
+  image_width: number;
+  image_height: number;
+  image_blur: string | null;
+}
+
+function toProperty(row: PropertyRow): Property {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    area: row.area,
+    type: row.type,
+    status: row.status,
+    priceKes: row.price_kes,
+    isMonthly: row.is_monthly,
+    beds: row.beds,
+    baths: row.baths,
+    sizeSqm: row.size_sqm,
+    features: row.features,
+    description: row.description,
+    hasVirtualTour: row.has_virtual_tour,
+    agentId: row.agent_id,
+    image: {
+      src: row.image_src,
+      alt: row.image_alt,
+      width: row.image_width,
+      height: row.image_height,
+      blurDataURL: row.image_blur ?? "",
+    },
+  };
+}
+
+async function fetchPropertiesFromDb(): Promise<Property[]> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) {
+        return data.map(toProperty);
+      }
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return [...properties];
+}
+
+/**
+ * Fetch listings from Supabase (approved, non-expired only via RLS), falling
+ * back to the seeded mock data when Supabase is not configured.
+ * Cached longer than Status Board (listings change rarely) and tagged for
+ * on-demand revalidation.
+ */
+export const fetchProperties = unstable_cache(
+  fetchPropertiesFromDb,
+  ["properties"],
+  { revalidate: 300, tags: ["properties"] },
+);
+
+async function fetchPropertyBySlugFromDb(
+  slug: string,
+): Promise<Property | undefined> {
+  const supabase = getSupabaseServer();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (!error && data) return toProperty(data);
+    } catch {
+      // fall through to the mock fallback below
+    }
+  }
+  return properties.find((p) => p.slug === slug);
+}
+
+/**
+ * Fetch a single listing by slug from Supabase, falling back to the mock
+ * data when Supabase is not configured or the slug isn't in the database.
+ */
+export const fetchPropertyBySlug = unstable_cache(
+  fetchPropertyBySlugFromDb,
+  ["property"],
+  { revalidate: 300, tags: ["properties"] },
+);
 
 /**
  * Server-side filter used by /properties based on the search bar's

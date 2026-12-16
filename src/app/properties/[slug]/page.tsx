@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bath, BedDouble, MapPin, Mountain, Ruler, View } from "lucide-react";
-import { getPropertyBySlug, properties, formatKes } from "@/lib/properties";
+import { fetchPropertyBySlug, properties, formatKes } from "@/lib/properties";
 import { getAgent } from "@/lib/agents";
 import { buildListingJsonLd } from "@/lib/jsonld";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -22,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await fetchPropertyBySlug(slug);
   if (!property) return { title: "Property not found" };
   return {
     title: `${property.title} — ${property.area}`,
@@ -42,10 +42,10 @@ export default async function PropertyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await fetchPropertyBySlug(slug);
   if (!property) notFound();
 
-  const agent = getAgent(property.agentId);
+  const agent = await getAgent(property.agentId);
   const specs = [
     property.beds !== null && { icon: BedDouble, label: `${property.beds} bedrooms` },
     property.baths !== null && { icon: Bath, label: `${property.baths} bathrooms` },
