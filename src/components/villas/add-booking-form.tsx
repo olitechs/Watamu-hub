@@ -79,7 +79,7 @@ export function AddBookingForm() {
               {endError}
             </p>
           ) : (
-            <p id="booking-end-hint" className="text-xs text-night/50">
+            <p id="booking-end-hint" className="text-xs text-night/70">
               The check-out day is free for the next guest.
             </p>
           )}
@@ -91,7 +91,7 @@ export function AddBookingForm() {
           htmlFor="booking-summary"
           className="text-sm font-semibold text-night"
         >
-          Private note <span className="font-normal text-night/50">(optional)</span>
+          Private note <span className="font-normal text-night/70">(optional)</span>
         </label>
         <input
           key={`summary-${values.summary}`}
@@ -110,7 +110,7 @@ export function AddBookingForm() {
             {summaryError}
           </p>
         )}
-        <p className="text-xs text-night/50">
+        <p className="text-xs text-night/70">
           Only you can see this. Never included in the exported calendar.
         </p>
       </div>

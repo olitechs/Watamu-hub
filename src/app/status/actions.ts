@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
-
 import { reportSchema } from "@/lib/report-schema";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
+import { clientIp } from "@/lib/request";
 
 export interface SubmitReportResult {
   ok: boolean;
@@ -44,14 +44,10 @@ export async function submitReport(
   }
 
   // Rate limit by hashed IP: 5 reports per minute per IP.
-  const headersList = await headers();
-  const forwarded = headersList.get("x-forwarded-for");
-  const ip = forwarded ? forwarded.split(",")[0].trim() : headersList.get("x-real-ip") ?? "unknown";
+  const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "status-report",
+    ...RATE_LIMITS.statusReport,
     key: ip,
-    max: 5,
-    windowSeconds: 60,
   });
   if (!allowed) {
     return {

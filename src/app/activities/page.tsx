@@ -84,7 +84,7 @@ export default async function ActivitiesPage({
         </div>
       </section>
 
-      <p className="bg-sand px-4 pb-16 text-center text-xs leading-relaxed text-night/50 sm:px-6">
+      <p className="bg-sand px-4 pb-16 text-center text-xs leading-relaxed text-night/70 sm:px-6">
         Activity photography: Wikimedia Commons and placeholder images marked in the page. Replace placeholders with your own photos when you have them.
       </p>
     </>

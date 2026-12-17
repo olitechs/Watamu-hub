@@ -80,7 +80,7 @@ export function TrustSection() {
         </Reveal>
 
         <Reveal>
-          <p className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-night/60">
+          <p className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-night/70">
             <span className="inline-flex items-center gap-1.5">
               <BadgeCheck aria-hidden className="size-4 text-mangrove" />
               Title deeds verified

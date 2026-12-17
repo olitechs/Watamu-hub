@@ -39,7 +39,7 @@ export function VillaCreateForm() {
             {nameError}
           </p>
         ) : (
-          <p id="villa-name-hint" className="text-xs text-night/50">
+          <p id="villa-name-hint" className="text-xs text-night/70">
             Used for your calendar name and a public availability URL slug.
           </p>
         )}

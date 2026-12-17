@@ -127,7 +127,7 @@ export default async function CatchPage({
                 </p>
               </div>
               <nav aria-label="Group listings by" className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold tracking-wide text-night/50 uppercase">
+                <span className="text-xs font-semibold tracking-wide text-night/70 uppercase">
                   Group by
                 </span>
                 <Link
@@ -156,7 +156,7 @@ export default async function CatchPage({
             </div>
           </Reveal>
 
-          <p className="mt-4 text-xs text-night/50">
+          <p className="mt-4 text-xs text-night/70">
             Showing {listings.length} live{" "}
             {listings.length === 1 ? "listing" : "listings"} · newest first
           </p>
@@ -192,7 +192,7 @@ export default async function CatchPage({
                         <h3 className="font-heading text-xl font-semibold text-night">
                           {catchGroup.label}
                         </h3>
-                        <p className="text-xs text-night/50">
+                        <p className="text-xs text-night/70">
                           {catchGroup.listings.length}{" "}
                           {catchGroup.listings.length === 1 ? "listing" : "listings"}
                         </p>
@@ -211,7 +211,7 @@ export default async function CatchPage({
             </div>
           )}
 
-          <p className="mt-8 inline-flex items-start gap-2 text-xs leading-relaxed text-night/55">
+          <p className="mt-8 inline-flex items-start gap-2 text-xs leading-relaxed text-night/70">
             <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-lagoon" />
             Prices are set by the seller, not by Watamu Hub. Confirm freshness,
             weight and the final price on WhatsApp before you pay.

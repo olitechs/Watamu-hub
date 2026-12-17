@@ -94,7 +94,7 @@ export default async function OwnerLoginPage({
               <h2 className="font-heading text-lg font-semibold text-night">
                 Owner access
               </h2>
-              <p className="mt-0.5 text-sm text-night/60">
+              <p className="mt-0.5 text-sm text-night/70">
                 Enter the email attached to your owner account and we&apos;ll
                 send a one-time sign-in link.
               </p>
@@ -123,7 +123,7 @@ export default async function OwnerLoginPage({
             </form>
           )}
 
-          <p className="mt-6 border-t border-night/8 pt-4 text-center text-xs text-night/55">
+          <p className="mt-6 border-t border-night/8 pt-4 text-center text-xs text-night/70">
             Not set up yet?{" "}
             <a
               href="https://wa.me/254745043121?text=Hello%20Watamu%20Hub%20%F0%9F%91%8B%20I%27d%20like%20to%20set%20up%20Villa%20Sync%20for%20my%20villa."
@@ -134,7 +134,7 @@ export default async function OwnerLoginPage({
               Join the waitlist
             </a>
           </p>
-          <p className="mt-2 text-center text-xs text-night/50">
+          <p className="mt-2 text-center text-xs text-night/70">
             <Link
               href="/villas"
               className="font-semibold text-lagoon underline underline-offset-4"

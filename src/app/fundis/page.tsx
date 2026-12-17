@@ -159,7 +159,7 @@ export default async function FundisPage({
 
           <div className="mt-8 space-y-4 rounded-2xl border border-night/8 bg-white p-5 shadow-[0_8px_30px_rgb(11_42_60/0.06)]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="w-14 shrink-0 text-xs font-semibold tracking-wide text-night/50 uppercase">
+              <span className="w-14 shrink-0 text-xs font-semibold tracking-wide text-night/70 uppercase">
                 Trade
               </span>
               <nav
@@ -199,7 +199,7 @@ export default async function FundisPage({
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="w-14 shrink-0 text-xs font-semibold tracking-wide text-night/50 uppercase">
+              <span className="w-14 shrink-0 text-xs font-semibold tracking-wide text-night/70 uppercase">
                 Area
               </span>
               <nav
@@ -239,7 +239,7 @@ export default async function FundisPage({
             </div>
           </div>
 
-          <p className="mt-4 text-xs text-night/50">
+          <p className="mt-4 text-xs text-night/70">
             Showing {results.length} of {all.length}{" "}
             {all.length === 1 ? "fundi" : "fundis"}
             {activeTrade && ` · ${activeTrade}`}

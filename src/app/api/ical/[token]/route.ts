@@ -1,3 +1,6 @@
+import { z } from "zod";
+
+import { apiError } from "@/lib/api";
 import { addDays, generateIcal, todayInTimeZone } from "@/lib/ical";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -11,11 +14,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * Uses the service-role client because no user session exists on a calendar
  * subscription request; the secret token itself is the capability.
+ *
+ * Errors use the shared JSON envelope (`apiError`) with `no-store` headers so
+ * a mistyped or revoked token is never cached. Success stays `text/calendar`.
  */
 
-const TOKEN_RE = /^[a-f0-9]{48}$/;
 const PAST_DAYS = 30;
 const MAX_EXPORT_EVENTS = 1000;
+
+const tokenSchema = z
+  .string()
+  .regex(/^[a-f0-9]{48}$/, "Invalid export token");
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -23,30 +32,30 @@ const NO_STORE_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-function textResponse(body: string, status: number): Response {
-  return new Response(body, {
-    status,
-    headers: { ...NO_STORE_HEADERS, "Content-Type": "text/plain; charset=utf-8" },
-  });
-}
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
   const { token: rawToken } = await params;
   // The route segment matches both /api/ical/<token>.ics and /api/ical/<token>.
-  const token = rawToken.endsWith(".ics")
+  const stripped = rawToken.endsWith(".ics")
     ? rawToken.slice(0, -4)
     : rawToken;
 
-  if (!TOKEN_RE.test(token)) {
-    return textResponse("Not found", 404);
+  const tokenResult = tokenSchema.safeParse(stripped);
+  if (!tokenResult.success) {
+    return apiError(404, "not_found", "Not found", NO_STORE_HEADERS);
   }
+  const token = tokenResult.data;
 
   const admin = createAdminClient();
   if (!admin) {
-    return textResponse("Villa Sync is not configured", 503);
+    return apiError(
+      503,
+      "supabase_unconfigured",
+      "Villa Sync is not configured",
+      NO_STORE_HEADERS,
+    );
   }
 
   const { data: villaData, error: villaError } = await admin
@@ -60,10 +69,15 @@ export async function GET(
       "[api/ical] villa lookup failed",
       JSON.stringify({ code: villaError.code, message: villaError.message }),
     );
-    return textResponse("Couldn't build the calendar right now", 500);
+    return apiError(
+      500,
+      "calendar_failed",
+      "Couldn't build the calendar right now",
+      NO_STORE_HEADERS,
+    );
   }
   if (!villaData) {
-    return textResponse("Not found", 404);
+    return apiError(404, "not_found", "Not found", NO_STORE_HEADERS);
   }
 
   const villa = villaData as unknown as {
@@ -86,7 +100,12 @@ export async function GET(
       "[api/ical] bookings lookup failed",
       JSON.stringify({ code: bookingError.code, message: bookingError.message }),
     );
-    return textResponse("Couldn't build the calendar right now", 500);
+    return apiError(
+      500,
+      "calendar_failed",
+      "Couldn't build the calendar right now",
+      NO_STORE_HEADERS,
+    );
   }
 
   const rows = (bookingData ?? []) as unknown as Array<{

@@ -74,7 +74,7 @@ export function AddSourceForm() {
               {urlError}
             </p>
           ) : (
-            <p id="source-url-hint" className="text-xs text-night/50">
+            <p id="source-url-hint" className="text-xs text-night/70">
               Must be an https:// link. In Airbnb: Calendar → Sync calendars →
               Export calendar. In Booking.com: Calendar → Export calendar.
             </p>

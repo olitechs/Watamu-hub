@@ -112,7 +112,7 @@ export default async function AdminCatchPage({
                     {formatKes(listing.pricePerKg)}/kg ·{" "}
                     {formatQuantity(listing.quantityKg)} kg available
                   </p>
-                  <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/60 sm:grid-cols-2">
+                  <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/70 sm:grid-cols-2">
                     <div>
                       <dt className="inline font-semibold text-night/70">Seller: </dt>
                       <dd className="inline">{listing.sellerName}</dd>

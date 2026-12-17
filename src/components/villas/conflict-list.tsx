@@ -38,7 +38,7 @@ export function ConflictList({ conflicts }: { conflicts: BookingConflict[] }) {
                 <span className="font-semibold text-night">
                   {formatDateRange(conflict.start, conflict.end)}
                 </span>
-                <span className="text-xs text-night/55">
+                <span className="text-xs text-night/70">
                   ({conflict.nights} night{conflict.nights === 1 ? "" : "s"})
                 </span>
                 <span className="inline-flex items-center gap-1">
@@ -50,12 +50,12 @@ export function ConflictList({ conflicts }: { conflicts: BookingConflict[] }) {
                   />
                   {sourceLabel(conflict.first.source)}
                   {conflict.first.summary ? (
-                    <span className="max-w-[12rem] truncate text-night/60">
+                    <span className="max-w-[12rem] truncate text-night/70">
                       ({conflict.first.summary})
                     </span>
                   ) : null}
                 </span>
-                <span className="text-night/40">×</span>
+                <span className="text-night/70">×</span>
                 <span className="inline-flex items-center gap-1">
                   <span
                     className={cn(
@@ -65,7 +65,7 @@ export function ConflictList({ conflicts }: { conflicts: BookingConflict[] }) {
                   />
                   {sourceLabel(conflict.second.source)}
                   {conflict.second.summary ? (
-                    <span className="max-w-[12rem] truncate text-night/60">
+                    <span className="max-w-[12rem] truncate text-night/70">
                       ({conflict.second.summary})
                     </span>
                   ) : null}
@@ -74,7 +74,7 @@ export function ConflictList({ conflicts }: { conflicts: BookingConflict[] }) {
             ))}
           </ul>
           {conflicts.length > shown.length && (
-            <p className="mt-2 text-xs text-night/60">
+            <p className="mt-2 text-xs text-night/70">
               + {conflicts.length - shown.length} more overlap
               {conflicts.length - shown.length === 1 ? "" : "s"}.
             </p>

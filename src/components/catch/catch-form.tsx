@@ -24,7 +24,7 @@ interface CatchFormProps {
 type FormState = (SubmitCatchResult & { values: CatchFallback }) | null;
 
 const inputBase =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/40 transition-colors focus:outline-none";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/70 transition-colors focus:outline-none";
 
 function fieldClass(invalid: boolean) {
   return cn(
@@ -227,7 +227,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
               {errorFor("phone")}
             </p>
           ) : (
-            <p id="catch-phone-hint" className="text-xs text-night/50">
+            <p id="catch-phone-hint" className="text-xs text-night/70">
               Saved as +254 format. Used only for the WhatsApp button — never
               shown publicly.
             </p>
@@ -260,7 +260,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
               {errorFor("species")}
             </p>
           ) : (
-            <p id="catch-species-hint" className="text-xs text-night/50">
+            <p id="catch-species-hint" className="text-xs text-night/70">
               Pick a suggestion or type your own.
             </p>
           )}
@@ -294,7 +294,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
               {errorFor("landingSite")}
             </p>
           ) : (
-            <p id="catch-site-hint" className="text-xs text-night/50">
+            <p id="catch-site-hint" className="text-xs text-night/70">
               Where buyers can find you.
             </p>
           )}
@@ -325,7 +325,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
               {errorFor("pricePerKg")}
             </p>
           ) : (
-            <p id="catch-price-hint" className="text-xs text-night/50">
+            <p id="catch-price-hint" className="text-xs text-night/70">
               Whole shillings, set by you.
             </p>
           )}
@@ -356,7 +356,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
               {errorFor("quantityKg")}
             </p>
           ) : (
-            <p id="catch-quantity-hint" className="text-xs text-night/50">
+            <p id="catch-quantity-hint" className="text-xs text-night/70">
               Decimals are fine — e.g. 2.5 kg.
             </p>
           )}
@@ -367,7 +367,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
       <div className="mt-5 flex flex-col gap-1.5">
         <label htmlFor="photo" className="text-sm font-semibold text-night">
           Photo{" "}
-          <span className="text-xs font-normal text-night/50">(optional)</span>
+          <span className="text-xs font-normal text-night/70">(optional)</span>
         </label>
         <div
           className={cn(
@@ -391,7 +391,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
             {errorFor("photo")}
           </p>
         ) : (
-          <p id="catch-photo-hint" className="text-xs text-night/50">
+          <p id="catch-photo-hint" className="text-xs text-night/70">
             JPG, PNG or WebP, up to 5 MB. A clear photo of the catch helps it
             sell.
           </p>
@@ -416,7 +416,7 @@ export function CatchForm({ speciesSuggestions, landingSites }: CatchFormProps) 
             </>
           )}
         </button>
-        <p className="text-xs text-night/50">
+        <p className="text-xs text-night/70">
           Goes live straight away · drops off after 24 hours.
         </p>
       </div>

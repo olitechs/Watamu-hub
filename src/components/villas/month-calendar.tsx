@@ -57,7 +57,7 @@ export function MonthCalendar({
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold tracking-wide text-night/45 uppercase">
+      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold tracking-wide text-night/70 uppercase">
         {WEEKDAYS.map((day) => (
           <div key={day} className="py-1">
             {day}
@@ -98,7 +98,7 @@ export function MonthCalendar({
               <span
                 className={cn(
                   "text-xs font-semibold",
-                  cell.inMonth ? "text-night/75" : "text-night/30",
+                  cell.inMonth ? "text-night/75" : "text-night/70",
                   isToday && "text-lagoon",
                 )}
               >
@@ -115,7 +115,7 @@ export function MonthCalendar({
                   />
                 ))}
                 {dayBookings.length > 3 && (
-                  <span className="text-[9px] leading-none font-semibold text-night/50">
+                  <span className="text-[9px] leading-none font-semibold text-night/70">
                     +{dayBookings.length - 3}
                   </span>
                 )}
@@ -125,7 +125,7 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-night/60">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-night/70">
         {(["airbnb", "booking", "other", "manual"] as const).map((source) => {
           const meta = SOURCE_META[source];
           return (

@@ -34,7 +34,7 @@ export function ActivityFilterTabs({ current }: { current: string }) {
       <ul className="flex flex-wrap gap-2">
         {items}
       </ul>
-      <p className="mt-6 text-sm text-night/60" role="status">
+      <p className="mt-6 text-sm text-night/70" role="status">
         {current ? `${areaLabels[current as keyof typeof areaLabels] || "All"}` : "All areas"}
       </p>
     </nav>

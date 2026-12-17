@@ -39,7 +39,7 @@ export function FundiVote({ fundiId, fundiName, initialScore }: FundiVoteProps) 
           <h2 className="font-heading text-lg font-semibold text-night">
             Did {fundiName.split(" ")[0]} show up?
           </h2>
-          <p className="mt-1 text-sm text-night/60">
+          <p className="mt-1 text-sm text-night/70">
             One vote per neighbour — rate-limited and tied to a hashed
             identifier, never your IP address.
           </p>
@@ -47,6 +47,7 @@ export function FundiVote({ fundiId, fundiName, initialScore }: FundiVoteProps) 
         <span
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sun/20 px-3 py-1.5 font-semibold text-night"
           aria-label={`Community score: ${score}`}
+          aria-live="polite"
         >
           <ThumbsUp aria-hidden className="size-4 text-lagoon" />
           {score > 0 ? `+${score}` : score}
@@ -97,7 +98,7 @@ export function FundiVote({ fundiId, fundiName, initialScore }: FundiVoteProps) 
         </p>
       )}
       {result?.ok && !result.saved && (
-        <p role="status" className="mt-3 text-sm text-night/60">
+        <p role="status" className="mt-3 text-sm text-night/70">
           Voting is in preview mode — connect Supabase to record votes.
         </p>
       )}

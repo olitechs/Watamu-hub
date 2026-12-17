@@ -77,7 +77,7 @@ export default async function AdminStatusPage() {
                   {report.note && (
                     <p className="mt-2 text-sm text-night/70">{report.note}</p>
                   )}
-                  <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/60 sm:grid-cols-2">
+                  <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/70 sm:grid-cols-2">
                     <div>
                       <dt className="inline font-semibold text-night/70">Phone: </dt>
                       <dd className="inline">{report.phone ?? "—"}</dd>

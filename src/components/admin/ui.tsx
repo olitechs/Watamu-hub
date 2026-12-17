@@ -36,7 +36,7 @@ const badgeTones: Record<BadgeTone, string> = {
   coral: "border-coral/25 bg-coral/10 text-coral",
   sun: "border-sun/50 bg-sun/20 text-night",
   lagoon: "border-lagoon/25 bg-lagoon/10 text-lagoon",
-  muted: "border-night/10 bg-night/5 text-night/60",
+  muted: "border-night/10 bg-night/5 text-night/70",
 };
 
 export function AdminBadge({
@@ -138,7 +138,7 @@ export function AdminEmpty({
   return (
     <div className="rounded-2xl border border-dashed border-night/15 bg-white/60 px-6 py-10 text-center">
       <p className="font-semibold text-night">{title}</p>
-      {children && <p className="mt-1 text-sm text-night/60">{children}</p>}
+      {children && <p className="mt-1 text-sm text-night/70">{children}</p>}
     </div>
   );
 }

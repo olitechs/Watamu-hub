@@ -146,7 +146,7 @@ export default async function StatusPage({
                   <p className="mt-2 text-sm leading-relaxed text-night/70">
                     {o.headline}
                   </p>
-                  <p className="mt-3 text-xs text-night/50">
+                  <p className="mt-3 text-xs text-night/70">
                     {utilityMeta[u].blurb}
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export default async function StatusPage({
             <ReportList reports={reports} />
           </div>
 
-          <p className="mt-4 text-xs text-night/50">
+          <p className="mt-4 text-xs text-night/70">
             Showing {reports.length}{" "}
             {activeFilter === "all" ? "report(s)" : `${activeFilter} report(s)`}
             {reports.length > 0 && (

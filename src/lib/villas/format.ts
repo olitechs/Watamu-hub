@@ -50,7 +50,7 @@ const FALLBACK_META: SourceMeta = {
   badge: "muted",
   dot: "bg-night/30",
   bar: "bg-night/30",
-  text: "text-night/60",
+  text: "text-night/70",
 };
 
 export function sourceMeta(source: string): SourceMeta {

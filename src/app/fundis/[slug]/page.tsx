@@ -224,7 +224,7 @@ export default async function FundiProfilePage({
                   Chat on WhatsApp
                 </a>
 
-                <p className="mt-4 inline-flex items-start gap-2 text-xs leading-relaxed text-night/55">
+                <p className="mt-4 inline-flex items-start gap-2 text-xs leading-relaxed text-night/70">
                   <ShieldCheck
                     aria-hidden
                     className="mt-0.5 size-4 shrink-0 text-lagoon"
@@ -245,7 +245,7 @@ export default async function FundiProfilePage({
               </p>
             )}
 
-            <p className="mt-4 border-t border-night/10 pt-4 text-xs leading-relaxed text-night/55">
+            <p className="mt-4 border-t border-night/10 pt-4 text-xs leading-relaxed text-night/70">
               Know a trade they don&apos;t do?{" "}
               <Link
                 href="/fundis"
@@ -266,7 +266,7 @@ export default async function FundiProfilePage({
                 <h2 className="font-heading text-xl font-semibold text-night">
                   More fundis in Watamu
                 </h2>
-                <p className="mt-1 text-sm text-night/60">
+                <p className="mt-1 text-sm text-night/70">
                   Other tradespeople neighbours recommend.
                 </p>
               </div>

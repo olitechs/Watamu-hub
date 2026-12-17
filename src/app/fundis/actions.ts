@@ -3,7 +3,6 @@
 import { randomUUID } from "crypto";
 
 import { revalidateTag } from "next/cache";
-import { headers } from "next/headers";
 
 import {
   FUNDI_PHOTO_TYPES,
@@ -14,6 +13,8 @@ import {
   splitList,
 } from "@/lib/fundi-schema";
 import { hashKey, checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
+import { clientIp } from "@/lib/request";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
 export interface SubmitFundiResult {
@@ -33,13 +34,6 @@ export interface VoteFundiResult {
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-async function clientIp(): Promise<string> {
-  const list = await headers();
-  const forwarded = list.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return list.get("x-real-ip") ?? "unknown";
-}
 
 function slugify(input: string): string {
   return (
@@ -109,10 +103,8 @@ export async function submitFundi(
   // Rate limit: 3 applications per 10 minutes per IP.
   const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "fundi-join",
+    ...RATE_LIMITS.fundiJoin,
     key: ip,
-    max: 3,
-    windowSeconds: 600,
   });
   if (!allowed) {
     return {
@@ -231,10 +223,8 @@ export async function voteFundi(
 
   const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "fundi-vote",
+    ...RATE_LIMITS.fundiVote,
     key: ip,
-    max: 20,
-    windowSeconds: 600,
   });
   if (!allowed) {
     return {

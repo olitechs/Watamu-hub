@@ -62,7 +62,7 @@ export function LoginForm({
               {emailError}
             </p>
           ) : (
-            <p id="email-hint" className="text-xs text-night/50">
+            <p id="email-hint" className="text-xs text-night/70">
               We&apos;ll email you a one-time magic link — no password needed.
             </p>
           )}
@@ -86,7 +86,7 @@ export function LoginForm({
           )}
         </button>
         {!configured && (
-          <p className="text-center text-xs text-night/50">
+          <p className="text-center text-xs text-night/70">
             Sign-in is disabled until Supabase is configured.
           </p>
         )}

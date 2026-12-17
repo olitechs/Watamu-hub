@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 type FormState = (SubmitReportResult & { values: ReportValues }) | null;
 
 const inputBase =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/40 transition-colors focus:outline-none";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/70 transition-colors focus:outline-none";
 
 function fieldClass(invalid: boolean) {
   return cn(
@@ -103,7 +103,7 @@ export function ReportForm() {
         </h3>
         <p className="mx-auto mt-2 max-w-md text-night/70">
           {result.saved
-            ? "It will show on the board as soon as it's approved — usually within minutes."
+            ? "It's on the board now and drops off automatically once its window passes."
             : "We couldn't reach our database just now, so share it on WhatsApp instead — your details are prefilled."}
         </p>
         {valuesForWhatsApp && !result.saved && (
@@ -182,6 +182,7 @@ export function ReportForm() {
                 name="kind"
                 value={value}
                 defaultChecked={value === "outage"}
+                aria-describedby={errorFor("kind") ? "report-kind-error" : undefined}
                 className="size-4 accent-[var(--color-lagoon)]"
               />
               <span>{label}</span>
@@ -189,7 +190,7 @@ export function ReportForm() {
           ))}
         </div>
         {errorFor("kind") && (
-          <p role="alert" className="text-sm text-coral">
+          <p id="report-kind-error" role="alert" className="text-sm text-coral">
             {errorFor("kind")}
           </p>
         )}
@@ -221,7 +222,7 @@ export function ReportForm() {
         <div className="flex flex-col gap-1.5">
           <label htmlFor="phone" className="text-sm font-semibold text-night">
             Phone{" "}
-            <span className="text-xs font-normal text-night/50">
+            <span className="text-xs font-normal text-night/70">
               (optional)
             </span>
           </label>
@@ -268,7 +269,7 @@ export function ReportForm() {
       <div className="mt-5 flex flex-col gap-1.5">
         <label htmlFor="note" className="text-sm font-semibold text-night">
           Details{" "}
-          <span className="text-xs font-normal text-night/50">(optional)</span>
+          <span className="text-xs font-normal text-night/70">(optional)</span>
         </label>
         <textarea
           id="note"
@@ -284,7 +285,7 @@ export function ReportForm() {
             {errorFor("note")}
           </p>
         ) : (
-          <p id="report-note-hint" className="text-xs text-night/50">
+          <p id="report-note-hint" className="text-xs text-night/70">
             Reports carry a short time window and drop off the board
             automatically — fresh info beats long essays.
           </p>
@@ -309,7 +310,7 @@ export function ReportForm() {
             </>
           )}
         </button>
-        <p className="text-xs text-night/50">
+        <p className="text-xs text-night/70">
           Seen by the hub first — confirmed reports appear on the board.
         </p>
       </div>

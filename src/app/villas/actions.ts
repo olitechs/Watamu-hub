@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 
 import { isUuid } from "@/lib/admin/schemas";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
 import { createSupabaseServerAuthClient } from "@/lib/supabase/ssr";
 import { requireOwnerAction, type OwnerUser } from "@/lib/villas/dal";
 import {
@@ -464,10 +465,8 @@ export async function syncNowAction(
 
   if (mode === "force") {
     const { allowed } = await checkRateLimit({
-      action: "villa-sync-force",
+      ...RATE_LIMITS.villaSyncForce,
       key: owner.id,
-      max: 12,
-      windowSeconds: 600,
     });
     if (!allowed) {
       return {

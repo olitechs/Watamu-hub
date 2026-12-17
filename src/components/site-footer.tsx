@@ -1,5 +1,12 @@
 import Link from "next/link";
 
+import {
+  CONTACT_EMAIL,
+  CONTACT_WHATSAPP,
+  CONTACT_WHATSAPP_LABEL,
+  SOCIAL_LINKS,
+} from "@/lib/site";
+
 // Static year: `new Date()` is not allowed during prerender (Cache Components).
 const YEAR = 2026;
 
@@ -28,17 +35,17 @@ export function SiteFooter() {
               <li>
                 <a
                   className="hover:text-white hover:underline hover:underline-offset-4"
-                  href="https://wa.me/254745043121"
+                  href={`https://wa.me/${CONTACT_WHATSAPP}`}
                 >
-                  WhatsApp: +254 745 043 121
+                  WhatsApp: {CONTACT_WHATSAPP_LABEL}
                 </a>
               </li>
               <li>
                 <a
                   className="hover:text-white hover:underline hover:underline-offset-4"
-                  href="mailto:hello@watamuhub.co.ke"
+                  href={`mailto:${CONTACT_EMAIL}`}
                 >
-                  hello@watamuhub.co.ke
+                  {CONTACT_EMAIL}
                 </a>
               </li>
               <li className="text-white/60">Watamu town, Kilifi County, Kenya</li>
@@ -98,37 +105,34 @@ export function SiteFooter() {
 
           <div>
             <h2 className="text-sm font-semibold text-white">Follow</h2>
+            {/*
+              Official social handles are not confirmed yet (see
+              `src/lib/site.ts` → SOCIAL_LINKS). Accounts with `href: null`
+              render as clearly marked "coming soon" placeholders instead of
+              linking to a platform homepage.
+            */}
             <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <a
-                  className="text-white/70 hover:text-white hover:underline hover:underline-offset-4"
-                  href="https://www.instagram.com/"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  className="text-white/70 hover:text-white hover:underline hover:underline-offset-4"
-                  href="https://www.facebook.com/"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Facebook
-                </a>
-              </li>
-              <li>
-                <a
-                  className="text-white/70 hover:text-white hover:underline hover:underline-offset-4"
-                  href="https://www.linkedin.com/"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  LinkedIn
-                </a>
-              </li>
+              {SOCIAL_LINKS.map((social) => (
+                <li key={social.label}>
+                  {social.href ? (
+                    <a
+                      className="text-white/70 hover:text-white hover:underline hover:underline-offset-4"
+                      href={social.href}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {social.label}
+                    </a>
+                  ) : (
+                    <span className="text-white/70">
+                      {social.label}{" "}
+                      <span className="text-xs text-white/70">
+                        — coming soon
+                      </span>
+                    </span>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

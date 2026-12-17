@@ -192,7 +192,7 @@ export default async function ActivityDetailPage({
         <section className="bg-sand px-4 py-14 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="font-heading text-xl font-semibold text-night">More in {areaLabels[activity.area]}</h2>
-            <p className="mt-2 text-sm text-night/60">Other things to do in {areaLabels[activity.area]}.</p>
+            <p className="mt-2 text-sm text-night/70">Other things to do in {areaLabels[activity.area]}.</p>
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((a, i) => (
                 <ActivityCard key={a.slug} activity={a} index={i} />
@@ -233,7 +233,7 @@ export default async function ActivityDetailPage({
       <ActivityLightbox photos={activity.photos} />
 
       {/* Image count credits */}
-      <p className="bg-sand/80 px-4 pb-16 text-center text-xs leading-relaxed text-night/50 sm:px-6">
+      <p className="bg-sand/80 px-4 pb-16 text-center text-xs leading-relaxed text-night/70 sm:px-6">
         Activity photography: Wikimedia Commons and placeholder images marked in the page. Replace placeholders with your own photos when you have them.
       </p>
     </>

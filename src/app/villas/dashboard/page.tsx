@@ -209,7 +209,7 @@ export default async function OwnerDashboardPage({
                 >
                   Calendar links
                 </h2>
-                <p className="mt-0.5 text-sm text-night/60">
+                <p className="mt-0.5 text-sm text-night/70">
                   Import Airbnb, Booking.com or another iCal feed. Sources
                   refresh when this page opens (at most every 10 minutes), when
                   you press Sync now, and in the background on a schedule.
@@ -242,11 +242,11 @@ export default async function OwnerDashboardPage({
                               className={cn("size-2.5 rounded-full", meta.dot)}
                             />
                             <AdminBadge tone={meta.badge}>{label}</AdminBadge>
-                            <span className="text-xs break-all text-night/45">
+                            <span className="text-xs break-all text-night/70">
                               {displaySourceUrl(source.url)}
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs text-night/55">
+                          <p className="mt-1.5 text-xs text-night/70">
                             {source.last_synced_at
                               ? `Last synced ${relativeTime(source.last_synced_at)}`
                               : source.last_attempted_at
@@ -284,7 +284,7 @@ export default async function OwnerDashboardPage({
               <h3 className="text-sm font-semibold text-night">
                 Connect a calendar
               </h3>
-              <p className="mt-1 mb-4 text-xs leading-relaxed text-night/55">
+              <p className="mt-1 mb-4 text-xs leading-relaxed text-night/70">
                 Airbnb: Calendar → Sync calendars → Export calendar. Booking.com:
                 Calendar → Export calendar. Only https:// links on public
                 internet hosts are accepted.
@@ -306,7 +306,7 @@ export default async function OwnerDashboardPage({
                 >
                   Bookings &amp; blocked dates
                 </h2>
-                <p className="mt-0.5 text-sm text-night/60">
+                <p className="mt-0.5 text-sm text-night/70">
                   Everything merged from your calendars and manual entries.
                   Synced bookings are changed at their source; manual bookings
                   can be removed here.
@@ -324,11 +324,11 @@ export default async function OwnerDashboardPage({
             ) : (
               <div className="mt-5 space-y-6">
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold tracking-[0.14em] text-night/45 uppercase">
+                  <h3 className="mb-2 text-xs font-semibold tracking-[0.14em] text-night/70 uppercase">
                     Upcoming &amp; current
                   </h3>
                   {upcomingShown.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-night/12 px-4 py-4 text-sm text-night/55">
+                    <p className="rounded-xl border border-dashed border-night/12 px-4 py-4 text-sm text-night/70">
                       No upcoming stays or blocks.
                     </p>
                   ) : (
@@ -339,7 +339,7 @@ export default async function OwnerDashboardPage({
                     </ul>
                   )}
                   {upcoming.length > upcomingShown.length && (
-                    <p className="mt-2 text-xs text-night/55">
+                    <p className="mt-2 text-xs text-night/70">
                       Showing the next {MAX_UPCOMING} of {upcoming.length}{" "}
                       upcoming entries.
                     </p>
@@ -348,7 +348,7 @@ export default async function OwnerDashboardPage({
 
                 {past.length > 0 && (
                   <div>
-                    <h3 className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-night/45 uppercase">
+                    <h3 className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-night/70 uppercase">
                       <History aria-hidden className="size-3.5" />
                       Recently finished
                     </h3>
@@ -379,7 +379,7 @@ export default async function OwnerDashboardPage({
                 >
                   Export calendar
                 </h2>
-                <p className="mt-0.5 text-sm text-night/60">
+                <p className="mt-0.5 text-sm text-night/70">
                   Subscribe Airbnb or Booking.com to this private link so
                   manual and direct bookings block dates there too.
                 </p>
@@ -394,12 +394,12 @@ export default async function OwnerDashboardPage({
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <CopyButton text={exportUrl} label="Copy link" />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-night/55">
+            <p className="mt-3 text-xs leading-relaxed text-night/70">
               The feed contains unavailable dates only — never guest names,
               notes or booking sources.
             </p>
 
-            <details className="mt-3 rounded-xl border border-night/8 px-3 py-2 text-xs text-night/60">
+            <details className="mt-3 rounded-xl border border-night/8 px-3 py-2 text-xs text-night/70">
               <summary className="cursor-pointer font-semibold text-night/75">
                 How to subscribe
               </summary>
@@ -424,7 +424,7 @@ export default async function OwnerDashboardPage({
                 variant="neutral"
                 confirm="Rotate the export link? The old link stops working immediately, so any calendar still subscribed to it will stop updating until you paste the new one."
               />
-              <p className="mt-1.5 text-xs leading-relaxed text-night/50">
+              <p className="mt-1.5 text-xs leading-relaxed text-night/70">
                 Anyone with the link can read your unavailable dates. Rotate it
                 any time to revoke the old link.
               </p>
@@ -444,7 +444,7 @@ export default async function OwnerDashboardPage({
                 >
                   Add a manual booking
                 </h2>
-                <p className="mt-0.5 text-sm text-night/60">
+                <p className="mt-0.5 text-sm text-night/70">
                   Block dates for a direct guest, owner stay or maintenance.
                   Manual blocks are included in your export calendar.
                 </p>
@@ -455,7 +455,7 @@ export default async function OwnerDashboardPage({
             </div>
           </section>
 
-          <p className="flex items-center gap-1.5 px-1 text-xs text-night/45">
+          <p className="flex items-center gap-1.5 px-1 text-xs text-night/70">
             <RefreshCw aria-hidden className="size-3.5" />
             Sources sync on open (throttled), on demand and on a schedule.
           </p>
@@ -482,7 +482,7 @@ function BookingListItem({ booking }: { booking: BookingRow }) {
             <span className="text-sm font-semibold text-night">
               {formatDateRange(booking.start_date, booking.end_date)}
             </span>
-            <span className="text-xs text-night/50">
+            <span className="text-xs text-night/70">
               {nightsLabel(booking)}
             </span>
           </div>

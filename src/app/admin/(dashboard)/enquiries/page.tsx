@@ -100,7 +100,7 @@ export default async function AdminEnquiriesPage({
                       ) : (
                         <AdminBadge tone="sun">new</AdminBadge>
                       )}
-                      <span className="text-xs text-night/50">
+                      <span className="text-xs text-night/70">
                         {formatDateTime(enquiry.createdAt)}
                       </span>
                     </div>
@@ -109,7 +109,7 @@ export default async function AdminEnquiriesPage({
                         {enquiry.message}
                       </p>
                     )}
-                    <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/60 sm:grid-cols-2">
+                    <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/70 sm:grid-cols-2">
                       <div>
                         <dt className="inline font-semibold text-night/70">Phone: </dt>
                         <dd className="inline">{enquiry.phone}</dd>
@@ -146,7 +146,7 @@ export default async function AdminEnquiriesPage({
                         WhatsApp reply
                       </a>
                     ) : (
-                      <span className="text-xs text-night/50">
+                      <span className="text-xs text-night/70">
                         No valid WhatsApp number
                       </span>
                     )}

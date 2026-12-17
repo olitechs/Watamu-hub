@@ -25,7 +25,7 @@ interface FundiJoinFormProps {
 type FormState = (SubmitFundiResult & { values: FundiJoinFallback }) | null;
 
 const inputBase =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/40 transition-colors focus:outline-none";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/70 transition-colors focus:outline-none";
 
 function fieldClass(invalid: boolean) {
   return cn(
@@ -233,7 +233,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
               {errorFor("trade")}
             </p>
           ) : (
-            <p id="fundi-trade-hint" className="text-xs text-night/50">
+            <p id="fundi-trade-hint" className="text-xs text-night/70">
               Pick a suggestion or type your own trade.
             </p>
           )}
@@ -261,7 +261,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
               {errorFor("phone")}
             </p>
           ) : (
-            <p id="fundi-phone-hint" className="text-xs text-night/50">
+            <p id="fundi-phone-hint" className="text-xs text-night/70">
               Saved as +254 format. Used only for the WhatsApp button — never
               shown publicly.
             </p>
@@ -272,7 +272,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
         <div className="flex flex-col gap-1.5">
           <label htmlFor="languages" className="text-sm font-semibold text-night">
             Languages{" "}
-            <span className="text-xs font-normal text-night/50">(optional)</span>
+            <span className="text-xs font-normal text-night/70">(optional)</span>
           </label>
           <input
             id="languages"
@@ -311,7 +311,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
             {errorFor("areas")}
           </p>
         ) : (
-          <p id="fundi-areas-hint" className="text-xs text-night/50">
+          <p id="fundi-areas-hint" className="text-xs text-night/70">
             Separate areas with commas.
           </p>
         )}
@@ -337,7 +337,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
             {errorFor("bio")}
           </p>
         ) : (
-          <p id="fundi-bio-hint" className="text-xs text-night/50">
+          <p id="fundi-bio-hint" className="text-xs text-night/70">
             30–600 characters. Plain, honest details work best.
           </p>
         )}
@@ -347,7 +347,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
       <div className="mt-5 flex flex-col gap-1.5">
         <label htmlFor="photo" className="text-sm font-semibold text-night">
           Photo{" "}
-          <span className="text-xs font-normal text-night/50">(optional)</span>
+          <span className="text-xs font-normal text-night/70">(optional)</span>
         </label>
         <div
           className={cn(
@@ -371,7 +371,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
             {errorFor("photo")}
           </p>
         ) : (
-          <p id="fundi-photo-hint" className="text-xs text-night/50">
+          <p id="fundi-photo-hint" className="text-xs text-night/70">
             JPG, PNG or WebP, up to 5 MB. No photo? We&apos;ll show your initials.
           </p>
         )}
@@ -395,7 +395,7 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
             </>
           )}
         </button>
-        <p className="text-xs text-night/50">
+        <p className="text-xs text-night/70">
           Profiles are reviewed by an admin before they appear.
         </p>
       </div>

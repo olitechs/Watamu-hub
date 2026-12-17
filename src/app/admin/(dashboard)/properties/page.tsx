@@ -122,7 +122,7 @@ export default async function AdminPropertiesPage({
                       {formatKes(property.priceKes)}
                       {property.isMonthly ? " / month" : ""}
                     </p>
-                    <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/60 sm:grid-cols-2">
+                    <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-night/70 sm:grid-cols-2">
                       <div>
                         <dt className="inline font-semibold text-night/70">Slug: </dt>
                         <dd className="inline">{property.slug}</dd>

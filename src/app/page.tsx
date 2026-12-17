@@ -146,7 +146,7 @@ export default function HomePage() {
                 ) : (
                   <div className="flex h-full flex-col rounded-2xl border border-night/8 bg-white/60 p-6">
                     <ModuleBody mod={mod} />
-                    <span className="mt-5 inline-flex w-fit rounded-full bg-night/6 px-3 py-1 text-xs font-semibold text-night/50">
+                    <span className="mt-5 inline-flex w-fit rounded-full bg-night/6 px-3 py-1 text-xs font-semibold text-night/70">
                       Coming soon
                     </span>
                   </div>

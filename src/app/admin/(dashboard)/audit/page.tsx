@@ -60,11 +60,11 @@ export default async function AdminAuditPage() {
                   <span className="text-sm font-semibold text-night">
                     {entry.actorEmail ?? "System"}
                   </span>
-                  <span className="text-xs text-night/50">
+                  <span className="text-xs text-night/70">
                     {formatDateTime(entry.createdAt)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs break-all text-night/55">
+                <p className="mt-1 text-xs break-all text-night/70">
                   {entry.entityType} · {entry.entityId}
                 </p>
                 {details && (

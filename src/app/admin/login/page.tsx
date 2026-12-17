@@ -94,7 +94,7 @@ export default async function AdminLoginPage({
               <h2 className="font-heading text-lg font-semibold text-night">
                 Admin access
               </h2>
-              <p className="mt-0.5 text-sm text-night/60">
+              <p className="mt-0.5 text-sm text-night/70">
                 Enter the email attached to your admin account and we&apos;ll
                 send a one-time sign-in link.
               </p>
@@ -115,7 +115,7 @@ export default async function AdminLoginPage({
             configured={state.status !== "unconfigured"}
           />
 
-          <p className="mt-6 border-t border-night/8 pt-4 text-center text-xs text-night/50">
+          <p className="mt-6 border-t border-night/8 pt-4 text-center text-xs text-night/70">
             <Link
               href="/"
               className="font-semibold text-lagoon underline underline-offset-4"

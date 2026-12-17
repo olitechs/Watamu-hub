@@ -60,7 +60,7 @@ export function CatchCard({ listing }: { listing: CatchListingWithContact }) {
           </h3>
           <p className="shrink-0 rounded-full bg-sun/25 px-3 py-1 text-sm font-semibold text-night">
             {formatKes(listing.pricePerKg)}
-            <span className="text-xs font-medium text-night/60"> / kg</span>
+            <span className="text-xs font-medium text-night/70"> / kg</span>
           </p>
         </div>
 
@@ -71,20 +71,20 @@ export function CatchCard({ listing }: { listing: CatchListingWithContact }) {
 
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <div className="rounded-xl bg-sand px-3 py-2">
-            <dt className="text-xs text-night/50">Available</dt>
+            <dt className="text-xs text-night/70">Available</dt>
             <dd className="font-semibold text-night">
               {formatKg(listing.quantityKg)}
             </dd>
           </div>
           <div className="rounded-xl bg-sand px-3 py-2">
-            <dt className="text-xs text-night/50">Seller</dt>
+            <dt className="text-xs text-night/70">Seller</dt>
             <dd className="truncate font-semibold text-night">
               {listing.sellerName}
             </dd>
           </div>
         </dl>
 
-        <p className="mt-3 text-xs text-night/50">
+        <p className="mt-3 text-xs text-night/70">
           Listed {freshnessLabel(listing.ageHours)} · {expiresLabel(listing.hoursLeft)}
         </p>
 
@@ -100,7 +100,7 @@ export function CatchCard({ listing }: { listing: CatchListingWithContact }) {
             Chat on WhatsApp
           </WhatsAppButton>
         ) : (
-          <p className="rounded-full bg-night/5 px-4 py-2 text-center text-xs font-medium text-night/55">
+          <p className="rounded-full bg-night/5 px-4 py-2 text-center text-xs font-medium text-night/70">
             WhatsApp contact unavailable right now
           </p>
         )}

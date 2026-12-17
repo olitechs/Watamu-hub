@@ -69,7 +69,7 @@ export function OwnerLoginForm({ configured }: { configured: boolean }) {
       </button>
 
       {!configured && (
-        <p className="text-xs text-night/55">
+        <p className="text-xs text-night/70">
           Sign-in is unavailable until Supabase is configured.
         </p>
       )}

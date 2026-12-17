@@ -173,7 +173,7 @@ export default async function PropertyDetailPage({
 
             {agent && (
               <div className="mt-6 border-t border-night/10 pt-5">
-                <p className="text-xs font-semibold tracking-wide text-night/50 uppercase">
+                <p className="text-xs font-semibold tracking-wide text-night/70 uppercase">
                   Listing agent
                 </p>
                 <div className="mt-3 flex items-center gap-3">
@@ -185,10 +185,10 @@ export default async function PropertyDetailPage({
                   </span>
                   <div>
                     <p className="font-semibold text-night">{agent.name}</p>
-                    <p className="text-sm text-night/60">{agent.role}</p>
+                    <p className="text-sm text-night/70">{agent.role}</p>
                   </div>
                 </div>
-                <p className="mt-3 text-sm text-night/60">
+                <p className="mt-3 text-sm text-night/70">
                   {agent.languages.join(" · ")}
                   <br />
                   Covers {agent.areas.join(", ")}

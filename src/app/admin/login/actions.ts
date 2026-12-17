@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { safeAdminNext } from "@/lib/admin/next";
 import { adminEmailSchema } from "@/lib/admin/schemas";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
 import { clientIp, requestOrigin } from "@/lib/request";
 import { createSupabaseServerAuthClient } from "@/lib/supabase/ssr";
 
@@ -44,10 +45,8 @@ export async function sendMagicLink(
 
   const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "admin-magic-link",
+    ...RATE_LIMITS.adminMagicLink,
     key: ip,
-    max: 5,
-    windowSeconds: 600,
   });
   if (!allowed) {
     return {

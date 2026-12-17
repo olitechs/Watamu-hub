@@ -34,7 +34,7 @@ export function VirtualTourPreview() {
             from Nairobi, Berlin or anywhere else — then book the real viewing
             with an agent.
           </p>
-          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-lagoon/25 bg-lagoon/10 px-4 py-2 text-sm font-semibold text-lagoon">
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-lagoon/25 bg-lagoon/10 px-4 py-2 text-sm font-semibold text-lagoon-deep">
             <View aria-hidden className="size-4" />
             Look for the 360° tour badge on cards
           </p>

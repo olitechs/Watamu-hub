@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
 import { clientIp, requestOrigin } from "@/lib/request";
 import { createSupabaseServerAuthClient } from "@/lib/supabase/ssr";
 import { ownerEmailSchema } from "@/lib/villas/schemas";
@@ -43,10 +44,8 @@ export async function sendOwnerMagicLink(
 
   const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "owner-magic-link",
+    ...RATE_LIMITS.ownerMagicLink,
     key: ip,
-    max: 5,
-    windowSeconds: 600,
   });
   if (!allowed) {
     return {

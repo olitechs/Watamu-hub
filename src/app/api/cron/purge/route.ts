@@ -1,15 +1,15 @@
-import { timingSafeEqual } from "crypto";
-
 import { revalidateTag } from "next/cache";
 
+import { apiError, authorizeCron } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Cron purge — `GET /api/cron/purge`.
  *
- * Protected by `Authorization: Bearer ${CRON_SECRET}` (the header Vercel Cron
- * sends when CRON_SECRET is configured on the project). See Phase 6 for
- * scheduling.
+ * Scheduled once a day in `vercel.json` (Vercel sends
+ * `Authorization: Bearer ${CRON_SECRET}`; verified timing-safely in
+ * `authorizeCron`). All public reads already filter on `expires_at`, so the
+ * board stays correct between runs — this job just reclaims rows and photos.
  *
  * What it does:
  *  1. Physically deletes expired `catch_listings` rows (the public view hides
@@ -29,14 +29,6 @@ const ORPHAN_GRACE_MS = 60 * 60 * 1000; // 1 hour
 const STORAGE_PAGE_SIZE = 100;
 const REMOVE_BATCH_SIZE = 100;
 const DB_PAGE_SIZE = 1000;
-
-function isAuthorized(request: Request, secret: string): boolean {
-  const header = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  const a = Buffer.from(header);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 function logError(context: string, error: { message?: string; code?: string; details?: string; hint?: string }) {
   console.error(
@@ -122,22 +114,15 @@ async function removeObjects(
 }
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
-    return Response.json(
-      { ok: false, error: "CRON_SECRET is not configured" },
-      { status: 503 },
-    );
-  }
-  if (!isAuthorized(request, secret)) {
-    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = authorizeCron(request);
+  if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
   if (!admin) {
-    return Response.json(
-      { ok: false, error: "Supabase service-role client is not configured" },
-      { status: 503 },
+    return apiError(
+      503,
+      "supabase_unconfigured",
+      "Supabase service-role client is not configured",
     );
   }
 
@@ -151,9 +136,10 @@ export async function GET(request: Request) {
     .select("id, photo_path");
   if (catchDeleteError) {
     logError("catch delete failed", catchDeleteError);
-    return Response.json(
-      { ok: false, error: "Failed to delete expired catch listings" },
-      { status: 500 },
+    return apiError(
+      500,
+      "purge_failed",
+      "Failed to delete expired catch listings",
     );
   }
   const deletedCatchRows = (deletedCatches ?? []) as Array<{
@@ -172,9 +158,10 @@ export async function GET(request: Request) {
     .select("id");
   if (reportDeleteError) {
     logError("status report delete failed", reportDeleteError);
-    return Response.json(
-      { ok: false, error: "Failed to delete expired status reports" },
-      { status: 500 },
+    return apiError(
+      500,
+      "purge_failed",
+      "Failed to delete expired status reports",
     );
   }
   const deletedReportRows = deletedReports ?? [];
@@ -195,18 +182,20 @@ export async function GET(request: Request) {
     await fetchReferencedPhotoPaths(admin);
   if (referencedError) {
     logError("referenced photo lookup failed", { message: referencedError });
-    return Response.json(
-      { ok: false, error: "Failed to list referenced catch photos" },
-      { status: 500 },
+    return apiError(
+      500,
+      "purge_failed",
+      "Failed to list referenced catch photos",
     );
   }
 
   const listed = await listCatchPhotos(admin);
   if (listed.error) {
     logError("storage list failed", { message: listed.error });
-    return Response.json(
-      { ok: false, error: "Failed to list catch photos in storage" },
-      { status: 500 },
+    return apiError(
+      500,
+      "purge_failed",
+      "Failed to list catch photos in storage",
     );
   }
 

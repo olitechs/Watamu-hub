@@ -1,6 +1,9 @@
 "use server";
 
 import { enquirySchema, normalisedPhone } from "@/lib/enquiry-schema";
+import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
+import { clientIp } from "@/lib/request";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
 export interface SubmitEnquiryResult {
@@ -35,6 +38,25 @@ export async function submitEnquiry(
       ok: false,
       saved: false,
       errors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  // Rate limit: 5 enquiries per 10 minutes per hashed IP. Same policy record
+  // as the other public writes (see src/lib/rate-limits.ts).
+  const ip = await clientIp();
+  const { allowed } = await checkRateLimit({
+    ...RATE_LIMITS.propertyEnquiry,
+    key: ip,
+  });
+  if (!allowed) {
+    return {
+      ok: false,
+      saved: false,
+      errors: {
+        _rate: [
+          "You've sent several enquiries just now. Please wait a few minutes, then try again.",
+        ],
+      },
     };
   }
 

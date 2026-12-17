@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Shared form styling helpers for the admin edit forms (client-safe). */
 
 export const inputBase =
-  "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-night placeholder:text-night/40 transition-colors focus:outline-none";
+  "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-night placeholder:text-night/70 transition-colors focus:outline-none";
 
 export function fieldClass(invalid: boolean): string {
   return cn(
@@ -52,7 +52,7 @@ export function AdminField({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-night/50">
+        <p id={`${id}-hint`} className="text-xs text-night/70">
           {hint}
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function AdminCheckbox({
             {label}
           </label>
           {hint && !error && (
-            <p id={`${id}-hint`} className="text-xs text-night/50">
+            <p id={`${id}-hint`} className="text-xs text-night/70">
               {hint}
             </p>
           )}

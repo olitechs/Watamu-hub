@@ -21,7 +21,7 @@ interface EnquiryFormProps {
 type FormState = (SubmitEnquiryResult & { values: EnquiryValues }) | null;
 
 const inputBase =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/40 transition-colors focus:outline-none";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-night placeholder:text-night/70 transition-colors focus:outline-none";
 
 function fieldClass(invalid: boolean) {
   return cn(
@@ -198,7 +198,7 @@ export function EnquiryForm({ properties, defaultProperty = "" }: EnquiryFormPro
             className={fieldClass(Boolean(errorFor("phone")))}
             placeholder="0712 345 678"
           />
-          <p id="phone-hint" className="text-xs text-night/50">
+          <p id="phone-hint" className="text-xs text-night/70">
             Kenyan number — we&apos;ll save it as +254 format.
           </p>
           {errorFor("phone") && (
@@ -211,7 +211,7 @@ export function EnquiryForm({ properties, defaultProperty = "" }: EnquiryFormPro
         {/* Email */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-semibold text-night">
-            Email <span className="text-xs font-normal text-night/50">(optional)</span>
+            Email <span className="text-xs font-normal text-night/70">(optional)</span>
           </label>
           <input
             id="email"
@@ -290,7 +290,7 @@ export function EnquiryForm({ properties, defaultProperty = "" }: EnquiryFormPro
             </>
           )}
         </button>
-        <p className="text-xs text-night/50">
+        <p className="text-xs text-night/70">
           We reply on WhatsApp — usually within a few hours.
         </p>
       </div>

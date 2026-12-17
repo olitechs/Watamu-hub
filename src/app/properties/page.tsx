@@ -137,7 +137,7 @@ export default async function PropertiesPage({
         }}
       />
 
-      <p className="bg-sand px-4 pb-16 text-center text-sm text-night/60 sm:px-6">
+      <p className="bg-sand px-4 pb-16 text-center text-sm text-night/70 sm:px-6">
         Looking for something specific?{" "}
         <Link href="/properties#enquire" className="font-semibold text-lagoon underline underline-offset-4">
           Ask an agent

@@ -97,7 +97,7 @@ export default async function AdminOverviewPage() {
               >
                 {card.value}
               </span>
-              <span className="mt-1 text-xs text-night/50">{card.hint}</span>
+              <span className="mt-1 text-xs text-night/70">{card.hint}</span>
             </Link>
           </li>
         ))}
@@ -133,11 +133,11 @@ export default async function AdminOverviewPage() {
                   <span className="text-sm text-night">
                     {entry.actorEmail ?? "System"}
                   </span>
-                  <span className="text-xs text-night/50">
+                  <span className="text-xs text-night/70">
                     {formatDateTime(entry.createdAt)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs break-all text-night/50">
+                <p className="mt-1 text-xs break-all text-night/70">
                   {entry.entityType} · {entry.entityId}
                 </p>
               </AdminCard>

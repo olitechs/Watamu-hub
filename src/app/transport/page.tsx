@@ -157,7 +157,7 @@ export default async function TransportPage() {
                     Indicative road fares around Watamu in Kenyan Shillings
                   </caption>
                   <thead>
-                    <tr className="border-b border-night/10 bg-sand-deep/60 text-xs uppercase tracking-wide text-night/60">
+                    <tr className="border-b border-night/10 bg-sand-deep/60 text-xs uppercase tracking-wide text-night/70">
                       <th scope="col" className="px-5 py-3.5 font-semibold">
                         Route
                       </th>
@@ -183,11 +183,11 @@ export default async function TransportPage() {
                       >
                         <th scope="row" className="px-5 py-4 font-semibold text-night">
                           <span className="block">{r.from}</span>
-                          <span className="block text-xs font-normal text-night/50">
+                          <span className="block text-xs font-normal text-night/70">
                             → {r.to}
                           </span>
                           {r.note && (
-                            <span className="mt-1 block text-xs font-normal italic text-night/50">
+                            <span className="mt-1 block text-xs font-normal italic text-night/70">
                               {r.note}
                             </span>
                           )}
@@ -201,7 +201,7 @@ export default async function TransportPage() {
                         <td className="px-5 py-4 font-medium text-night/80">
                           {r.fares.taxi}
                         </td>
-                        <td className="px-5 py-4 text-night/60">{r.time}</td>
+                        <td className="px-5 py-4 text-night/70">{r.time}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -233,7 +233,7 @@ export default async function TransportPage() {
                   <h3 className="mt-4 font-heading text-lg font-semibold text-night">
                     {b.name}
                   </h3>
-                  <p className="mt-1 text-sm text-night/60">
+                  <p className="mt-1 text-sm text-night/70">
                     {b.from} → {b.to} · {b.time}
                   </p>
                   <p className="mt-3 font-heading text-2xl font-semibold text-lagoon">
@@ -271,7 +271,7 @@ export default async function TransportPage() {
                         <h3 className="font-heading text-lg font-semibold text-night">
                           {m.title}
                         </h3>
-                        <p className="text-xs text-night/60">{m.tagline}</p>
+                        <p className="text-xs text-night/70">{m.tagline}</p>
                       </div>
                     </div>
                     <p className="mt-4 rounded-lg bg-night/5 px-3 py-2 text-sm font-medium text-night/80">

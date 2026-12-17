@@ -111,7 +111,7 @@ export function ReportList({ reports }: ReportListProps) {
               {report.note}
             </p>
 
-            <p className="mt-4 text-xs text-night/50">
+            <p className="mt-4 text-xs text-night/70">
               Last confirmed {ageLabel(report.ageHours)} · visible for{" "}
               {report.ttlHours}h, then it drops off automatically
             </p>

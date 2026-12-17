@@ -52,7 +52,7 @@ export function FundiCard({ fundi }: { fundi: Fundi }) {
         {fundi.bio}
       </p>
 
-      <dl className="mt-4 space-y-1.5 text-xs text-night/60">
+      <dl className="mt-4 space-y-1.5 text-xs text-night/70">
         {fundi.areas.length > 0 && (
           <div className="flex items-start gap-1.5">
             <MapPin aria-hidden className="mt-0.5 size-3.5 shrink-0 text-lagoon" />

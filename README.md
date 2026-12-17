@@ -72,9 +72,9 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only key. Never expose to the client |
-| `CRON_SECRET` | Shared secret protecting cron endpoints (`/api/cron/purge`, `/api/cron/ical`) |
-| `NEXT_PUBLIC_SITE_URL` | Public site URL |
-| `IP_HASH_SALT` | Random salt for hashing identifiers (IPs, rate limits) before storage |
+| `CRON_SECRET` | Shared secret protecting cron endpoints (`/api/cron/purge`, `/api/cron/sync-ical`). Vercel Cron sends it as `Authorization: Bearer` when set in project env vars |
+| `NEXT_PUBLIC_SITE_URL` | Public site origin (fallback `https://watamuhub.co.ke`). Drives sitemap, robots, OG metadata and auth redirects |
+| `IP_HASH_SALT` | Random salt for hashing identifiers (IPs, rate limits) before storage. Change before going live |
 
 ## Scripts
 
@@ -91,11 +91,12 @@ Open http://localhost:3000.
 ```
 watamu-hub/
 ├── .github/                 # CI workflow
-├── docs/                    # Brand guide and project docs (PROPERTIES.md)
+├── docs/                    # Brand guide and project docs (PROPERTIES.md, TODO-VERIFY.md)
 ├── public/                  # Static assets (images/, videos/)
 ├── supabase/
-│   ├── migrations/          # Versioned SQL schema (0001, 0002, 0003, …)
+│   ├── migrations/          # Versioned SQL schema (0001 … 0009)
 │   └── seed.sql             # Optional sample data
+├── vercel.json              # Vercel Cron schedules (purge + iCal sync)
 └── src/
     ├── app/
     │   ├── (root)           # layout.tsx, page.tsx (home), globals.css, favicon.ico
@@ -106,7 +107,7 @@ watamu-hub/
     │   ├── loading.tsx      # root loading skeleton
     │   ├── api/
     │   │   ├── cron/purge/    # cron: purge expired rows + orphaned photos
-    │   │   ├── cron/ical/     # cron: refresh every villa's iCal sources
+    │   │   ├── cron/sync-ical/# cron: refresh every villa's iCal sources
     │   │   └── ical/[token]/  # public dates-only export feed (/{token}.ics)
     │   ├── activities/      # tourist activities index + [slug] detail
     │   ├── properties/      # real-estate landing page + [slug] detail + actions
@@ -146,9 +147,12 @@ watamu-hub/
     │   ├── lqip.ts          # generated blur-up placeholders
     │   ├── phone.ts         # Kenyan +254 normalisation
     │   ├── properties.ts    # mock property data + query helpers
+    │   ├── api.ts           # shared API error envelope + Zod-validated cron auth (timing-safe)
     │   ├── ratelimit.ts     # hashed-IP rate limiting via Supabase
+    │   ├── rate-limits.ts   # central policy for every rate-limited action
     │   ├── request.ts       # client IP + public origin helpers
     │   ├── report-schema.ts
+    │   ├── site.ts          # SITE_URL, contact details, social placeholders
     │   ├── status.ts        # mock outage reports + query helpers
     │   ├── transport.ts     # mock fares/drivers + query helpers
     │   ├── utils.ts
@@ -322,17 +326,19 @@ linked from the header, footer, home page module grid and sitemap.
    Supabase is unavailable. There is no account or approval step: submissions
    are **auto-approved** and expire 24 hours after posting
    (`expires_at default now() + interval '24 hours'`).
-4. **`GET /api/cron/purge`** — protected by
-   `Authorization: Bearer ${CRON_SECRET}` (timing-safe compare; returns `401`
+4. **`GET /api/cron/purge`** — scheduled once a day by `vercel.json`
+   (`15 2 * * *` UTC; Vercel sends `Authorization: Bearer ${CRON_SECRET}`,
+   checked by `authorizeCron` with a Zod-parsed header and timing-safe
+   compare). Returns `401` `{ ok: false, error: { code: "unauthorized", … } }`
    when the bearer token is missing/wrong and `503` when `CRON_SECRET` or the
-   service-role key is not configured). It physically deletes expired
+   service-role key is not configured. It physically deletes expired
    `catch_listings` (returning `photo_path`) and expired `status_reports`,
    removes the purged photos plus orphaned files in `catch-photos/catches`
    older than a 1-hour grace period (paginated Storage list + DB reference
    check), revalidates the `catch-listings` tag, and returns JSON counts
    (`deletedCatches`, `deletedStatusReports`, `deletedPhotos`,
-   `purgedOrphanPhotos`). Scheduling via Vercel Cron / `vercel.json` is wired
-   up in Phase 6.
+   `purgedOrphanPhotos`). A daily run is enough because every public read
+   already filters on `expires_at` — the job only reclaims rows and storage.
 
 Migration: `supabase/migrations/0007_catch_listings.sql` (table, phone-free
 `catch_listings_public` view, RLS: anon/authenticated INSERT forced to
@@ -449,9 +455,9 @@ signed-in owners get a shortcut into `/villas/dashboard`.
    feed or become cancelled are deleted, while manual bookings are never
    touched. Sync runs when the dashboard opens (throttled to once per 10
    minutes per source), on demand via **Sync now** (rate-limited), and by cron
-   (`GET /api/cron/ical`, 30-minute per-source interval, protected by
-   `Authorization: Bearer ${CRON_SECRET}` with the same timing-safe check as
-   `/api/cron/purge`).
+   (`GET /api/cron/sync-ical`, 30-minute per-source interval, protected by
+   `Authorization: Bearer ${CRON_SECRET}` through the same `authorizeCron`
+   check as `/api/cron/purge`; renamed from `/api/cron/ical` in Phase 6).
 4. **SSRF-safe feed fetching (`src/lib/villas/fetch-ical.ts`,
    `src/lib/villas/url.ts`)** — only `https://` URLs on the standard port with
    no embedded credentials. Obvious local hostnames (`localhost`, `*.local`,
@@ -509,16 +515,127 @@ signed-in owners get a shortcut into `/villas/dashboard`.
 
 **Cron**
 
-`GET /api/cron/ical` uses the same `CRON_SECRET` bearer token as
-`/api/cron/purge` and the service-role client (no user session exists on a cron
-call). It refreshes sources not attempted in the last 30 minutes and returns
-JSON counts only. Schedule it from Vercel Cron (or any scheduler) with
-`Authorization: Bearer ${CRON_SECRET}`.
+`GET /api/cron/sync-ical` uses the same `CRON_SECRET` bearer token as
+`/api/cron/purge` (`authorizeCron` in `src/lib/api.ts`) and the service-role
+client (no user session exists on a cron call). It refreshes sources not
+attempted in the last 30 minutes and returns JSON counts only. `vercel.json`
+schedules it once a day (`45 2 * * *` UTC); dashboard-open and **Sync now**
+cover freshness during the day, so a daily cron is enough. Any external
+scheduler can call the same endpoint with `Authorization: Bearer ${CRON_SECRET}`.
 
 Without Supabase env vars the site still runs: `/villas` explains the product
 and keeps the waitlist link, `/villas/dashboard` redirects to
 `/villas/login?error=unconfigured` with a setup notice, and `/api/ical/...`
 returns `503`.
+
+## Cron, hardening and accessibility (Phase 6)
+
+### Vercel Cron (`vercel.json`)
+
+```json
+{
+  "crons": [
+    { "path": "/api/cron/purge", "schedule": "15 2 * * *" },
+    { "path": "/api/cron/sync-ical", "schedule": "45 2 * * *" }
+  ]
+}
+```
+
+- **Current Vercel Hobby limits** (checked against Vercel docs): up to 100
+  cron jobs per project, minimum interval **once per day**, timing precision
+  ±59 minutes (a `0 2 * * *` job can fire anywhere from 02:00 to 02:59 UTC).
+  More frequent schedules fail deployment on Hobby. Two daily jobs therefore
+  fit comfortably.
+- **Why daily is enough:** every public read already filters on `expires_at`
+  (`catch_listings_public`, `catch_listings`, `status_reports_public`,
+  `status_reports`, iCal export), so expired content disappears on its own;
+  the purge cron only reclaims rows and storage objects. Villa Sync also runs
+  whenever an owner opens the dashboard (10-minute throttle) and via **Sync
+  now**, so the daily `sync-ical` run is a safety net, not the only refresh.
+- Both routes verify `Authorization: Bearer ${CRON_SECRET}`. Vercel Cron sends
+  that header automatically once `CRON_SECRET` is set in the project's
+  environment variables. Missing/malformed/wrong header → `401`; unset secret
+  or Supabase service-role client → `503`.
+
+### API parsing and error shape
+
+- `src/lib/api.ts` centralises the contract:
+  - Success responses keep `{ ok: true, …counts }`.
+  - Errors return `{ ok: false, error: { code, message } }` with a stable
+    `code` (`unauthorized`, `cron_unconfigured`, `supabase_unconfigured`,
+    `purge_failed`, `sync_failed`, `not_found`, `calendar_failed`).
+  - `authorizeCron` parses the `Authorization` header with Zod before a
+    timing-safe compare; `/api/ical/[token]` parses the export token with Zod.
+  - Error responses from `/api/ical/[token]` carry `Cache-Control: no-store`
+    and `X-Robots-Tag: noindex` so revoked/mistyped tokens are never cached.
+- All server actions keep the same result contract:
+  `{ ok, saved, errors?, score? }` / `{ ok, message, … }` for owner actions;
+  field errors are keyed by field name, form-level errors by `_rate` (or the
+  action's own key) and rendered with `role="alert"`.
+
+### Rate limits on every public write
+
+Defined once in `src/lib/rate-limits.ts`, enforced by hashed IP through
+`checkRateLimit` (SQL `enforce_rate_limit`; fails open only when Supabase is
+not configured):
+
+| Action bucket | Where | Limit |
+|---------------|-------|-------|
+| `property-enquiry` | `submitEnquiry` (`/properties`) — **added in Phase 6** | 5 / 10 min |
+| `catch-listing` | `submitCatch` (`/catch`) | 5 / 10 min |
+| `fundi-join` | `submitFundi` (`/fundis/join`) | 3 / 10 min |
+| `fundi-vote` | `voteFundi` (`/fundis/[slug]`) | 20 / 10 min |
+| `status-report` | `submitReport` (`/status`) | 5 / 1 min |
+| `villa-sync-force` | `syncNowAction` (**Sync now**, authenticated owner) | 12 / 10 min |
+| `admin-magic-link` | `sendMagicLink` (`/admin/login`) | 5 / 10 min |
+| `owner-magic-link` | `sendOwnerMagicLink` (`/villas/login`) | 5 / 10 min |
+
+Property enquiries previously had Zod validation but no throttle; it now
+matches the other public forms and returns the same `_rate` error key.
+
+### Accessibility pass
+
+- **Contrast:** muted body text was too faint (`text-night/50–60` on sand and
+  `text-white/35–45` on night scored 3.0–4.2:1). Raised to `text-night/70` /
+  `text-white/70` across public and admin components, and the virtual-tour
+  “coming soon” pill now uses `text-lagoon-deep` on its tinted background.
+  Placeholders use `placeholder:text-night/70`.
+- **Forms:** error messages stay linked with `aria-describedby` and
+  `role="alert"`; the Status Board report radios now reference their error
+  text, the score pill uses `aria-live="polite"`, and the success copy now
+  matches real behaviour (reports appear on the board immediately).
+- **Focus and motion:** global `:focus-visible` outline (light/dark aware),
+  skip-to-content link in the layout, and `prefers-reduced-motion` disables
+  smooth scroll, reveals, shimmer, spinners and the hero video.
+- **Footer / site identity:** `src/lib/site.ts` is the single source for the
+  site URL (defaults to `https://watamuhub.co.ke`), contact email/WhatsApp
+  and social links. Unknown social handles render as “— coming soon”
+  placeholders; no links to platform homepages.
+
+**Lighthouse mobile check** (local production build, Chrome headless, mobile
+form factor, runs after the contrast pass):
+
+| Route | Accessibility | Best practices | SEO | Performance |
+|-------|---------------|----------------|-----|-------------|
+| `/` | 100 | 100 | 100 | 91 |
+| `/properties` | 100 | 100 | 100 | 67 |
+| `/fundis` | 100 | 100 | 100 | 79 |
+| `/catch` | 100 | 100 | 100 | 85 |
+
+The earlier run (before the contrast pass) scored accessibility 96–97 on all
+four routes with only `color-contrast` failing. Performance is measured on a
+throttled mobile profile against a local server: the main costs are the hero
+poster/video, large remote-style images and font/JS payloads; no
+blocking/CLS issues remain (CLS 0 on all four, FCP ~0.8–1.2 s). Re-run
+Lighthouse against the deployed HTTPS URL (Vercel CDN + image cache) before
+launch; see “Manual verification” below.
+
+### `// TODO verify` inventory
+
+Every remaining marker is listed in
+[`docs/TODO-VERIFY.md`](docs/TODO-VERIFY.md) — site domain/socials, mock seed
+content (activities, status/vendors, transport fares/drivers, fundis, catch
+prices, `seed.sql`).
 
 ## Data and security
 
@@ -544,6 +661,110 @@ returns `503`.
   served `no-store` and `noindex`.
 - `src/proxy.ts` also covers `/villas/dashboard` with an optimistic session
   redirect; it remains only a convenience layer, never the security boundary.
+- API errors share one envelope; cron routes parse `Authorization` with Zod
+  and compare timing-safely; public writes and sign-in are rate-limited per
+  hashed IP via `public.rate_limits` (raw IPs are never stored).
+
+## Deploying for free (exact manual steps)
+
+Everything below is one-time setup on a fresh Supabase project + Vercel
+account. With no env vars the app still runs in mock mode.
+
+### 1. Supabase project
+
+1. Create a project at [supabase.com](https://supabase.com) (free tier).
+2. **Run migrations in order** — open SQL Editor → New query and run each
+   file from `supabase/migrations/` in this exact order:
+   `0001_init.sql`, `0002_property_enquiries.sql`, `0003_status_reports.sql`,
+   `0004_properties_agents.sql`, `0005_transport.sql`, `0006_fundis.sql`,
+   `0007_catch_listings.sql`, `0008_admin.sql`, `0009_villas.sql`.
+   (Or with the Supabase CLI linked to the project: `supabase db push`.)
+3. **Storage buckets** — created by the migrations themselves
+   (`0007_catch_listings.sql` creates the public `catch-photos` bucket,
+   5 MB max, JPEG/PNG/WebP; `0006_fundis.sql` creates the public
+   `fundi-photos` bucket, 5 MB max, JPEG/PNG/WebP, with the RLS policies).
+   Check Storage → Buckets after migrating; create them manually with those
+   limits only if the migration could not write to `storage.buckets`.
+4. *(Optional)* Run `supabase/seed.sql` for sample content (marked with
+   `// TODO verify`).
+5. **Auth → URL Configuration:** set Site URL to `https://<your-domain>` and
+   add redirect URLs `https://<your-domain>/auth/confirm` and
+   `http://localhost:3000/auth/confirm`.
+6. **Auth → Providers → Email:** keep Email enabled (magic links are free);
+   adjust the magic-link email template if you want the `token_hash` flow,
+   the default `?code=` PKCE flow already works via `/auth/confirm`.
+
+### 2. Supabase keys
+
+Copy from Project Settings → API:
+- Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+- `anon` public key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `service_role` secret → `SUPABASE_SERVICE_ROLE_KEY` (**server-only**, never
+  prefix with `NEXT_PUBLIC_` and never commit it)
+
+### 3. First admin (and a villa owner)
+
+1. Deploy first or run locally, then sign in once with the admin's email at
+   `/admin/login` (a magic link is emailed; the auth trigger creates a
+   `profiles` row with role `user`).
+2. Promote that user in the Supabase SQL Editor:
+
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+
+3. Sign out and back in at `/admin/login` to open `/admin`.
+4. For a villa owner, have them sign in once at `/villas/login`, then run:
+
+   ```sql
+   update public.profiles
+   set role = 'owner'
+   where id = (select id from auth.users where email = 'owner@example.com');
+   ```
+
+5. **Verify RLS quickly:** with the anon key, selecting from any table other
+   than the public views returns nothing; `fundis_public`,
+   `catch_listings_public`, `status_reports_public` and
+   `villa_availability(slug)` contain no phone numbers or guest details.
+
+### 4. Vercel project
+
+1. Push the repo to GitHub and import it at [vercel.com/new](https://vercel.com/new)
+   (framework preset: Next.js; no build overrides needed).
+2. **Environment Variables** (Project → Settings → Environment Variables,
+   add for Production and Preview):
+
+   | Variable | Value |
+   |----------|-------|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | service-role key (sensitive) |
+   | `CRON_SECRET` | long random string, e.g. `openssl rand -hex 32` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://watamuhub.co.ke` (your real origin) |
+   | `IP_HASH_SALT` | random string, different from local |
+
+3. Redeploy after adding env vars (they are read at build/runtime).
+4. **Cron:** `vercel.json` already defines the two daily jobs
+   (`/api/cron/purge` at 02:15 UTC, `/api/cron/sync-ical` at 02:45 UTC). No
+   dashboard click needed — Vercel registers them on deploy and sends
+   `Authorization: Bearer ${CRON_SECRET}`. Confirm under Project → Settings →
+   Cron Jobs, and check a manual run with
+   `curl -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/purge`.
+5. **Domain:** add `watamuhub.co.ke` in Project → Settings → Domains and
+   point DNS at Vercel (or change `NEXT_PUBLIC_SITE_URL` to your actual
+   origin).
+6. **Manual verification after deploy:**
+   - `/admin/login` and `/villas/login` magic links arrive and land on the
+     right dashboard after role promotion.
+   - `GET /robots.txt` and `GET /sitemap.xml` use your real domain.
+   - Submit each public form once; check the row appears in Supabase and the
+     phone is visible only to admins / server-side click-to-chat.
+   - Run Lighthouse mobile against the live URLs for `/`, `/properties`,
+     `/fundis`, `/catch`.
+   - Rotate a villa export token in the dashboard and confirm the old
+     `/api/ical/<token>.ics` returns `404`.
 
 ## Roadmap
 
@@ -552,6 +773,7 @@ returns `503`.
 - [x] **Phase 3:** Catch Board
 - [x] **Phase 4:** Admin dashboard (magic-link auth, moderation, enquiries inbox, audit log)
 - [x] **Phase 5:** Villa Sync (iCal merge, owner dashboard, overlap warnings, export feed, cron sync)
+- [x] **Phase 6:** Cron schedules, API hardening, accessibility pass, site identity polish
 - [ ] **Later:** Swahili toggle, PWA install, featured/verified listings, M-Pesa payments
 
 ## Contributing
@@ -564,5 +786,4 @@ Copyright (c) Watamu Hub. All rights reserved. See [LICENSE](LICENSE).
 
 ## Contact
 
-Built by **Shadrack**. WhatsApp: [+254 745 043 121](https://wa.me/254745043121)# Watamu-hub
-Watamu Hub is a mobile-first web platform for residents, villa owners, workers and visitors in Watamu, Kenya. It replaces scattered WhatsApp groups and word of mouth with five simple tools, each built to run itself with minimal admin:
+Built by **Shadrack**. WhatsApp: [+254 745 043 121](https://wa.me/254745043121)

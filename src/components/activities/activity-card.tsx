@@ -43,8 +43,8 @@ export function ActivityCard({ activity, index }: ActivityCardProps) {
         </div>
         <div className="flex flex-1 flex-col p-5">
           <h3 className="text-lg leading-snug font-semibold text-night">{activity.title}</h3>
-          <p className="mt-1 text-sm text-night/60">{activity.location}</p>
-          <ul className="mt-2 space-y-1 text-sm text-night/60">
+          <p className="mt-1 text-sm text-night/70">{activity.location}</p>
+          <ul className="mt-2 space-y-1 text-sm text-night/70">
             {activity.duration && (
               <li className="inline-flex items-center gap-1.5">
                 <Clock aria-hidden className="size-4 text-lagoon" />

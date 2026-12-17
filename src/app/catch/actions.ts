@@ -3,7 +3,6 @@
 import { randomUUID } from "crypto";
 
 import { revalidateTag } from "next/cache";
-import { headers } from "next/headers";
 
 import {
   CATCH_PHOTO_TYPES,
@@ -14,6 +13,8 @@ import {
   roundQuantityKg,
 } from "@/lib/catch-schema";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { RATE_LIMITS } from "@/lib/rate-limits";
+import { clientIp } from "@/lib/request";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
@@ -22,13 +23,6 @@ export interface SubmitCatchResult {
   /** False when Supabase isn't configured / unreachable — UI offers WhatsApp fallback. */
   saved: boolean;
   errors?: Record<string, string[]>;
-}
-
-async function clientIp(): Promise<string> {
-  const list = await headers();
-  const forwarded = list.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return list.get("x-real-ip") ?? "unknown";
 }
 
 /**
@@ -89,10 +83,8 @@ export async function submitCatch(
   // Rate limit: 5 catch posts per 10 minutes per IP.
   const ip = await clientIp();
   const { allowed } = await checkRateLimit({
-    action: "catch-listing",
+    ...RATE_LIMITS.catchListing,
     key: ip,
-    max: 5,
-    windowSeconds: 600,
   });
   if (!allowed) {
     return {
