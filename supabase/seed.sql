@@ -1,7 +1,7 @@
 -- supabase/seed.sql
 --
 -- Sample data for the Watamu Hub modules (properties, transport, fundis, catch).
--- Run after the migrations (0001–0008) in order.
+-- Run after the migrations (0001–0009) in order.
 --
 -- TODO verify: prices, agent contact numbers and property details with the
 // listing agent before going live. All property content below is illustrative

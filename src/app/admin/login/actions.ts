@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { safeAdminNext } from "@/lib/admin/next";
 import { adminEmailSchema } from "@/lib/admin/schemas";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { clientIp, requestOrigin } from "@/lib/request";
 import { createSupabaseServerAuthClient } from "@/lib/supabase/ssr";
 
 export interface MagicLinkResult {
@@ -13,26 +13,6 @@ export interface MagicLinkResult {
   sent?: boolean;
   message?: string;
   errors?: Record<string, string[]>;
-}
-
-async function clientIp(): Promise<string> {
-  const list = await headers();
-  const forwarded = list.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return list.get("x-real-ip") ?? "unknown";
-}
-
-/** Resolve the public origin used for the magic-link redirect URL. */
-async function requestOrigin(): Promise<string> {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  if (fromEnv) return fromEnv;
-
-  const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host");
-  if (!host) return "http://localhost:3000";
-  const isLocal = host.startsWith("localhost") || host.startsWith("127.");
-  const proto = list.get("x-forwarded-proto") ?? (isLocal ? "http" : "https");
-  return `${proto}://${host}`;
 }
 
 /**

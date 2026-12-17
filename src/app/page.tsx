@@ -26,7 +26,7 @@ const modules = [
     icon: Anchor,
     title: "Villa Sync",
     body: "One live calendar merging Airbnb, Booking.com and manual bookings for villa owners.",
-    live: false,
+    live: true,
     accent: "bg-lagoon text-white",
   },
   {
@@ -65,9 +65,9 @@ const modules = [
 
 /**
  * Watamu Hub home page. Kept intentionally lean: cinematic video hero,
- * the module grid (Activities, Properties, Fundi Finder, Status Board,
- * Transport Guide and Catch Board are live), and a featured strip that routes
- * into /properties.
+ * the module grid (Activities, Properties, Villa Sync, Fundi Finder, Status
+ * Board, Transport Guide and Catch Board are all live), and a featured strip
+ * that routes into /properties.
  *
  * Hero video:
  *  - Uses the same existing coast hero video as /properties
@@ -123,7 +123,7 @@ export default function HomePage() {
               Everything Watamu, in one calm place
             </h2>
             <p className="mt-3 max-w-xl text-night/70">
-              Seven tools, each built to run itself. Six are live today.
+              Seven tools, each built to run itself. All seven are live today.
             </p>
           </Reveal>
 

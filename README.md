@@ -13,10 +13,11 @@
 
 ## Overview
 
-Watamu Hub is a mobile-first web platform for residents, villa owners, workers and visitors in Watamu, Kenya. It replaces scattered WhatsApp groups and word of mouth with five simple tools, each built to **run itself** with minimal admin:
+Watamu Hub is a mobile-first web platform for residents, villa owners, workers and visitors in Watamu, Kenya. It replaces scattered WhatsApp groups and word of mouth with seven simple tools, each built to **run itself** with minimal admin:
 
 | Module | Route | Problem solved |
 |--------|-------|----------------|
+| **Activities** | `/activities` | Finding things to do in Watamu, Malindi and Marafa — booked on WhatsApp |
 | **Fundi Finder** | `/fundis` | Finding a plumber, electrician or cleaner who shows up |
 | **Status Board** | `/status` | Knowing about water, power and gas outages, and who delivers |
 | **Transport Guide** | `/transport` | Fair, fixed prices for tuk-tuks, bodas, taxis and boat trips |
@@ -71,8 +72,9 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only key. Never expose to the client |
-| `CRON_SECRET` | Shared secret protecting cron endpoints |
+| `CRON_SECRET` | Shared secret protecting cron endpoints (`/api/cron/purge`, `/api/cron/ical`) |
 | `NEXT_PUBLIC_SITE_URL` | Public site URL |
+| `IP_HASH_SALT` | Random salt for hashing identifiers (IPs, rate limits) before storage |
 
 ## Scripts
 
@@ -103,7 +105,9 @@ watamu-hub/
     │   ├── error.tsx        # branded error boundary + retry
     │   ├── loading.tsx      # root loading skeleton
     │   ├── api/
-    │   │   └── cron/purge/  # cron endpoint: purge expired rows + orphaned photos
+    │   │   ├── cron/purge/    # cron: purge expired rows + orphaned photos
+    │   │   ├── cron/ical/     # cron: refresh every villa's iCal sources
+    │   │   └── ical/[token]/  # public dates-only export feed (/{token}.ics)
     │   ├── activities/      # tourist activities index + [slug] detail
     │   ├── properties/      # real-estate landing page + [slug] detail + actions
     │   ├── fundis/          # Fundi Finder directory, [slug] profile, join form + actions
@@ -111,21 +115,24 @@ watamu-hub/
     │   ├── transport/       # price table and drivers
     │   ├── catch/           # Catch Board: today's fish board + post-catch form + action
     │   ├── admin/           # Admin dashboard: /admin/*, magic-link login + server actions
-    │   ├── auth/confirm/    # Supabase magic-link callback (route handler)
-    │   └── villas/          # stub — calendar sync coming in Phase 5
+    │   ├── auth/confirm/    # Supabase magic-link callback (admin + owner, route handler)
+    │   └── villas/          # Villa Sync: marketing page, /login, /dashboard + server actions
     ├── components/
     │   ├── activities/      # activity card, filter tabs, lightbox, gallery
     │   ├── properties/      # property card, hero video, enquiry form, agents…
     │   ├── fundis/          # fundi card, vote widget, join form
     │   ├── status/          # report form, report list
     │   ├── catch/           # catch card, post-catch form
+    │   ├── villas/          # owner forms, month calendar, conflict list, copy button, auto-sync
     │   ├── admin/           # admin nav, action forms, login + edit forms
     │   ├── reveal.tsx       # scroll-reveal
     │   ├── site-footer.tsx
     │   ├── site-header.tsx
     │   └── whatsapp-button.tsx
     ├── lib/
-    │   ├── admin/           # dal.ts (admin role check), data.ts, schemas.ts, format.ts, next.ts
+    │   ├── admin/           # dal.ts (admin role check), data.ts, schemas.ts, format.ts, next.ts (re-export)
+    │   ├── auth/            # next.ts — safe post-login redirects for /admin and /villas/dashboard
+    │   ├── villas/          # dal.ts (owner check), data.ts, schemas.ts, format.ts, calendar.ts, conflicts.ts, types.ts, url.ts + fetch-ical.ts (SSRF-safe), sync.ts
     │   ├── supabase/        # server.ts (anon), admin.ts (service role), browser.ts, ssr.ts (auth cookies), proxy.ts (session refresh)
     │   ├── activities.ts    # mock activity data + query helpers
     │   ├── agents.ts        # mock agent data
@@ -134,17 +141,19 @@ watamu-hub/
     │   ├── enquiry-schema.ts
     │   ├── fundi-schema.ts  # Fundi join validation + photo limits
     │   ├── fundis.ts        # Fundi queries, filters and mock fallback
+    │   ├── ical.ts          # dependency-light iCal (RFC 5545 subset) parser + generator + date helpers
     │   ├── jsonld.ts
     │   ├── lqip.ts          # generated blur-up placeholders
     │   ├── phone.ts         # Kenyan +254 normalisation
     │   ├── properties.ts    # mock property data + query helpers
     │   ├── ratelimit.ts     # hashed-IP rate limiting via Supabase
+    │   ├── request.ts       # client IP + public origin helpers
     │   ├── report-schema.ts
     │   ├── status.ts        # mock outage reports + query helpers
     │   ├── transport.ts     # mock fares/drivers + query helpers
     │   ├── utils.ts
     │   └── whatsapp.ts      # wa.me click-to-chat links
-    ├── proxy.ts             # Next.js 16 Proxy: refreshes auth cookies + optimistic /admin guard
+    ├── proxy.ts             # Next.js 16 Proxy: refreshes auth cookies + optimistic /admin and /villas/dashboard guard
     └── types/
 └── scripts/                 # generate-lqip.mjs, gen-activity-placeholders.mjs
 ```
@@ -382,9 +391,10 @@ users whose `profiles.role = 'admin'` can enter or call any admin action.
 
 **One-time Supabase setup**
 
-1. Run migrations `0001`–`0008` (see `supabase/migrations/`), including
+1. Run migrations `0001`–`0009` (see `supabase/migrations/`), including
    `0008_admin.sql` (audit log, `property_enquiries.contacted_at`, RLS on
-   `profiles` and `rate_limits`, admin update policy on enquiries).
+   `profiles` and `rate_limits`, admin update policy on enquiries) and
+   `0009_villas.sql` (Villa Sync).
 2. In Supabase Auth → URL Configuration, add your site URL and the redirect
    URL `https://<your-domain>/auth/confirm` (and
    `http://localhost:3000/auth/confirm` for local development) to the allowed
@@ -411,6 +421,105 @@ Without Supabase env vars the site still runs: `/admin*` redirects to
 `/admin/login?error=unconfigured`, which shows a setup notice instead of the
 dashboard.
 
+## Villa Sync
+
+The `/villas` route is Villa Sync: one live calendar for a Watamu villa that
+merges Airbnb, Booking.com, other iCal feeds and manual bookings so the
+property is never double booked. The marketing page links owners to sign in
+(`/villas/login`) or join the waitlist on WhatsApp (shown to non-owners);
+signed-in owners get a shortcut into `/villas/dashboard`.
+
+**What's on it**
+
+1. **Owner dashboard (`/villas/dashboard`)** — protected by Supabase Auth
+   (email magic link via `/villas/login`) and `profiles.role in ('owner',
+   'admin')`. Owners create their villa, add/remove iCal sources (Airbnb,
+   Booking.com, other), add manual bookings (check-in, check-out, private
+   note) and remove manual entries.
+2. **Month calendar** — server-rendered Monday-first month grid with
+   `?month=YYYY-MM` navigation, colour-coded by source (Airbnb coral,
+   Booking.com lagoon, other iCal sun, manual mangrove). Days with overlapping
+   bookings get a coral ring, and each overlapping pair is listed above the
+   calendar with the shared nights. Manual adds also warn when the new stay
+   overlaps an existing booking.
+3. **iCal sync** — a dependency-light RFC 5545 subset parser/generator in
+   `src/lib/ical.ts` handles all-day events, timed events (`Z`, `TZID`,
+   floating), `STATUS:CANCELLED` and duplicate UIDs (last wins). Active events
+   are upserted on `(source_id, external_uid)`; events that disappear from a
+   feed or become cancelled are deleted, while manual bookings are never
+   touched. Sync runs when the dashboard opens (throttled to once per 10
+   minutes per source), on demand via **Sync now** (rate-limited), and by cron
+   (`GET /api/cron/ical`, 30-minute per-source interval, protected by
+   `Authorization: Bearer ${CRON_SECRET}` with the same timing-safe check as
+   `/api/cron/purge`).
+4. **SSRF-safe feed fetching (`src/lib/villas/fetch-ical.ts`,
+   `src/lib/villas/url.ts`)** — only `https://` URLs on the standard port with
+   no embedded credentials. Obvious local hostnames (`localhost`, `*.local`,
+   `*.internal`, …) and IPv4/IPv6 private, loopback, link-local, CGNAT,
+   multicast, documentation and reserved ranges are rejected. DNS is resolved
+   with a timeout and every resolved address is checked, then the validated
+   address is pinned for the request (blocking DNS rebinding). Requests use a
+   10 s timeout, manual redirects (max 3, each re-validated), `Accept-Encoding:
+   identity` and a 1 MB response cap. Error messages stored in
+   `villa_ical_sources.last_error` never echo the (secret) feed URL.
+5. **Export calendar (`GET /api/ical/[token].ics`)** — the owner's private
+   subscription feed: all-day “Unavailable” `VEVENT`s only (no guest names,
+   notes, sources or booking ids), so it is safe to paste into Airbnb and
+   Booking.com. The token is a random 192-bit hex secret (`villas.export_token`);
+   **Rotate link** calls `rotate_villa_export_token()` and immediately revokes
+   the old URL. The response is `text/calendar`, `no-store` and `noindex`.
+
+**Tables, RLS and public availability (migration `0009_villas.sql`)**
+
+- `villas` (`owner_id`, `slug`, `name`, `export_token`), `villa_ical_sources`
+  (`villa_id`, `source`, `url`, `last_synced_at`, `last_attempted_at`,
+  `last_error`) and `villa_bookings` (`villa_id`, `source_id`, `source`,
+  `start_date`, `end_date`, `summary`, `external_uid`, `manual`).
+- RLS on all three tables restricts every row to the villa's owner
+  (`owner_id = auth.uid()` / `public.owns_villa(villa_id)`; admins for
+  support). There is no public SELECT policy, so feed URLs, guest notes, UIDs
+  and export tokens are never readable by anon or other users. Owners have no
+  direct UPDATE policy on `villas` — token changes go through the checked
+  `rotate_villa_export_token(villa_id)` RPC.
+- The only public read is `public.villa_availability(p_slug)`, a
+  security-definer function that returns merged, non-overlapping current/future
+  `(start_date, end_date)` date ranges only — no guest details, source or
+  booking ids.
+- `villa_bookings` enforces `end_date > start_date` and a consistency check:
+  manual rows have `source = 'manual'`, `source_id = null`, `external_uid =
+  null`; synced rows always belong to a source and carry an `external_uid`
+  (deleting a source cascades to its synced bookings).
+
+**One-time Supabase setup for villa owners**
+
+1. Run migrations `0001`–`0009`, including `0009_villas.sql`.
+2. Make sure `https://<your-domain>/auth/confirm` (and
+   `http://localhost:3000/auth/confirm` for local development) is an allowed
+   auth redirect URL — owner magic links reuse the same callback with
+   `next=/villas/dashboard`.
+3. The owner signs in once on `/villas/login`; the auth trigger creates a
+   `profiles` row with role `user`. Promote the owner in the Supabase SQL
+   editor:
+   ```sql
+   update public.profiles
+   set role = 'owner'
+   where id = (select id from auth.users where email = 'owner@example.com');
+   ```
+4. Sign in again and open `/villas/dashboard`.
+
+**Cron**
+
+`GET /api/cron/ical` uses the same `CRON_SECRET` bearer token as
+`/api/cron/purge` and the service-role client (no user session exists on a cron
+call). It refreshes sources not attempted in the last 30 minutes and returns
+JSON counts only. Schedule it from Vercel Cron (or any scheduler) with
+`Authorization: Bearer ${CRON_SECRET}`.
+
+Without Supabase env vars the site still runs: `/villas` explains the product
+and keeps the waitlist link, `/villas/dashboard` redirects to
+`/villas/login?error=unconfigured` with a setup notice, and `/api/ical/...`
+returns `503`.
+
 ## Data and security
 
 - Row Level Security on every table. The public reads approved rows only.
@@ -422,6 +531,19 @@ dashboard.
   checks the role in every page and server action, and the service-role client
   is only created after that check passes.
 - Admin mutations are recorded in `audit_log`, which is readable by admins only.
+- Villa Sync data (`villas`, `villa_ical_sources`, `villa_bookings`) is
+  owner-only under RLS; the only public read is `villa_availability(slug)`,
+  which returns date ranges without guest details. Villa owner routes and
+  server actions re-check `profiles.role in ('owner', 'admin')` and use the
+  cookie-bound client so RLS scopes every query to the owner's own villa.
+- User-supplied iCal feed URLs are fetched server-side with SSRF protection:
+  https only, private/loopback/link-local addresses rejected before and after
+  DNS, pinned DNS lookups, redirect re-validation, timeouts and a 1 MB cap.
+- The export calendar link is a random 192-bit token that can be rotated
+  (revoked) from the dashboard; the feed exposes unavailable dates only and is
+  served `no-store` and `noindex`.
+- `src/proxy.ts` also covers `/villas/dashboard` with an optimistic session
+  redirect; it remains only a convenience layer, never the security boundary.
 
 ## Roadmap
 
@@ -429,7 +551,7 @@ dashboard.
 - [x] **Phase 2:** Status Board and Transport Guide
 - [x] **Phase 3:** Catch Board
 - [x] **Phase 4:** Admin dashboard (magic-link auth, moderation, enquiries inbox, audit log)
-- [ ] **Phase 5:** Villa Sync (iCal merge, owner dashboard)
+- [x] **Phase 5:** Villa Sync (iCal merge, owner dashboard, overlap warnings, export feed, cron sync)
 - [ ] **Later:** Swahili toggle, PWA install, featured/verified listings, M-Pesa payments
 
 ## Contributing
