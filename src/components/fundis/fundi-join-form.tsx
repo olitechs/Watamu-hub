@@ -164,7 +164,6 @@ export function FundiJoinForm({ trades }: FundiJoinFormProps) {
       action={formAction}
       onSubmit={onSubmit}
       noValidate
-      encType="multipart/form-data"
       className="rounded-2xl border border-night/8 bg-white p-6 shadow-[0_8px_30px_rgb(11_42_60/0.06)] sm:p-8"
       aria-describedby="fundi-join-intro"
     >
