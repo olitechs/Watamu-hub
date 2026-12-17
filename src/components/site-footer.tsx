@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { MotionToggle } from "@/components/motion";
 import {
   CONTACT_EMAIL,
   CONTACT_WHATSAPP,
@@ -137,12 +138,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/50">
-          <p>
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/50 sm:flex-row sm:items-end sm:justify-between">
+          <p className="max-w-3xl">
             © {YEAR} Watamu Hub. Property listings are illustrative demo
             content. Estate agency operations in Kenya are subject to the Estate Agents Act
             (Cap. 533); verification and licence details are provided on request.
           </p>
+          <MotionToggle />
         </div>
       </div>
     </footer>

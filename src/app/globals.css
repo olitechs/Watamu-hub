@@ -196,7 +196,74 @@
   }
 }
 
-/* Respect reduced motion everywhere: no autoplaying visuals, no rises */
+/* ---- Motion primitives (Phase A) ----------------------------------
+   Transform/opacity only. Components pause these by toggling
+   animation-play-state offscreen / hidden-tab; static mode removes the
+   class entirely and the rules below also force them off. */
+@keyframes motion-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--motion-float-y, -8px), 0);
+  }
+}
+
+@keyframes motion-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(
+        var(--motion-drift-x, 12px),
+        var(--motion-drift-y, -6px),
+        0
+      )
+      rotate(var(--motion-drift-rotate, 1.5deg));
+  }
+}
+
+.motion-float {
+  animation: motion-float var(--motion-duration, 7s) ease-in-out infinite;
+}
+
+.motion-drift {
+  animation: motion-drift var(--motion-duration, 14s) ease-in-out infinite;
+}
+
+/* Scroll-driven parallax: only enabled where animation-timeline exists, so
+   unsupported browsers get a pure no-op (no time-based fallback). */
+@keyframes parallax-shift {
+  from {
+    transform: translate3d(
+      var(--parallax-from-x, 0px),
+      var(--parallax-from-y, 24px),
+      0
+    );
+  }
+  to {
+    transform: translate3d(
+      var(--parallax-to-x, 0px),
+      var(--parallax-to-y, -24px),
+      0
+    );
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .motion-parallax {
+    animation: parallax-shift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    will-change: transform;
+  }
+}
+
+/* Respect reduced motion everywhere: no autoplaying visuals, no ambient loops,
+   no rises. Applies both to the OS setting and the footer toggle / JS-detected
+   static mode (data-reduce-motion on <html>). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -210,8 +277,11 @@
     display: none !important;
     animation: none;
   }
-  .shimmer {
-    animation: none;
+  .shimmer,
+  .motion-float,
+  .motion-drift,
+  .motion-parallax {
+    animation: none !important;
   }
   *,
   *::before,
@@ -219,5 +289,33 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+html[data-reduce-motion="true"] .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html[data-reduce-motion="true"] .hero-video {
+  display: none !important;
+  animation: none;
+}
+html[data-reduce-motion="true"] .shimmer,
+html[data-reduce-motion="true"] .motion-float,
+html[data-reduce-motion="true"] .motion-drift,
+html[data-reduce-motion="true"] .motion-parallax {
+  animation: none !important;
+}
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

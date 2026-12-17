@@ -53,6 +53,20 @@ finds the live list.
 | `catchSpeciesSuggestions` / `catchLandingSiteSuggestions` (line 59) | Species and landing-site names with local fishermen / fish market traders. |
 | Seed catch listings (line 81) | Seller names, species, prices per kg, quantities and landing sites are illustrative placeholders — confirm real market prices before launch. |
 
+## Places and map (`src/lib/places.ts`, `src/lib/map/regions.ts`)
+
+| Where | What to confirm |
+|-------|-----------------|
+| `src/lib/places.ts` → `featured: true` entries | The "Local favourites" selection is an owner-curated list. There are no visitor statistics — never label it "most visited" or "most popular". Confirm the curation with the owner. |
+| `src/lib/places.ts` → `turtle-bay` | OpenStreetMap maps the Turtle Bay hotel (`node/780985640`), not a separate bay/beach point. Confirm the public beach access marker. |
+| `src/lib/places.ts` → `kite-point` | "Kite Point" is not named in OpenStreetMap; coordinates are the centroid of the northern mapped beach (`way/612977843`). Confirm the exact kite-school spot before routing. |
+| `src/lib/places.ts` → `arabuko-sokoke-forest` | Coordinates are the centre of the mapped reserve (`way/169268896`); confirm the public entry gate used by guides before adding driving routes. |
+| `src/lib/places.ts` → `malindi-old-town` | Coordinates anchor on Malindi Museum (`way/453136121`); confirm the preferred old-town walking meeting point. |
+| `src/lib/places.ts` → `malindi-night-market` | OpenStreetMap has no feature named "night market"; coordinates use the mapped Malindi Curio Market (`way/279428136`). Confirm the exact evening market location with local traders. |
+| `src/lib/places.ts` → `marafa-stone-forest` | The Stone Forest / Hell's Kitchen formation is not mapped in OpenStreetMap; coordinates are the Marafa village node (`node/44929645`). Replace with the confirmed visitor entrance before routing. |
+| `src/lib/places.ts` → `bestTime` | Seasonal guidance is general local knowledge reused from the activities data; confirm with local operators. |
+| `src/lib/map/regions.ts` → `watamuCoastBounds`, `cameraPresets` | Bounding box is an approximate visual frame (not a survey boundary); tune camera presets on a real phone once the custom map style lands. |
+
 ## Database seed (`supabase/seed.sql`)
 
 | Where | What to confirm |
