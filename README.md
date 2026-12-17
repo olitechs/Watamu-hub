@@ -110,6 +110,8 @@ watamu-hub/
     │   ├── status/          # outage reports + submit action
     │   ├── transport/       # price table and drivers
     │   ├── catch/           # Catch Board: today's fish board + post-catch form + action
+    │   ├── admin/           # Admin dashboard: /admin/*, magic-link login + server actions
+    │   ├── auth/confirm/    # Supabase magic-link callback (route handler)
     │   └── villas/          # stub — calendar sync coming in Phase 5
     ├── components/
     │   ├── activities/      # activity card, filter tabs, lightbox, gallery
@@ -117,12 +119,14 @@ watamu-hub/
     │   ├── fundis/          # fundi card, vote widget, join form
     │   ├── status/          # report form, report list
     │   ├── catch/           # catch card, post-catch form
+    │   ├── admin/           # admin nav, action forms, login + edit forms
     │   ├── reveal.tsx       # scroll-reveal
     │   ├── site-footer.tsx
     │   ├── site-header.tsx
     │   └── whatsapp-button.tsx
     ├── lib/
-    │   ├── supabase/        # server.ts (anon), admin.ts (service role), browser.ts
+    │   ├── admin/           # dal.ts (admin role check), data.ts, schemas.ts, format.ts, next.ts
+    │   ├── supabase/        # server.ts (anon), admin.ts (service role), browser.ts, ssr.ts (auth cookies), proxy.ts (session refresh)
     │   ├── activities.ts    # mock activity data + query helpers
     │   ├── agents.ts        # mock agent data
     │   ├── catch-schema.ts  # Catch listing validation + photo limits
@@ -140,9 +144,8 @@ watamu-hub/
     │   ├── transport.ts     # mock fares/drivers + query helpers
     │   ├── utils.ts
     │   └── whatsapp.ts      # wa.me click-to-chat links
+    ├── proxy.ts             # Next.js 16 Proxy: refreshes auth cookies + optimistic /admin guard
     └── types/
-    (no middleware.ts — Next.js 16 deprecated middleware in favour of proxy.js;
-     Watamu Hub is a public site and does not use route protection yet.)
 └── scripts/                 # generate-lqip.mjs, gen-activity-placeholders.mjs
 ```
 
@@ -329,6 +332,85 @@ public `catch-photos` bucket with 5 MB / JPEG-PNG-WebP limits). Sample listings
 live at the end of `supabase/seed.sql` (`// TODO verify` — illustrative
 content; mock listings/suggestions in `src/lib/catch.ts` are likewise marked).
 
+## Admin dashboard
+
+The `/admin` area is where moderators run Watamu Hub. It is protected by
+Supabase Auth (free email magic links) and a server-side role check — only
+users whose `profiles.role = 'admin'` can enter or call any admin action.
+
+**Screens**
+
+- **`/admin`** — overview counts (pending fundis, pending properties, new
+  enquiries, live catch listings, live status reports, active agents) plus the
+  latest audit entries.
+- **`/admin/fundis`** — pending / approved / rejected / all tabs. Approve,
+  reject or edit (`/admin/fundis/[id]`) a fundi profile, including the
+  admin-only phone number.
+- **`/admin/catch`** — approved / pending / rejected / all catch listings,
+  with expired badges. Approve, reject or edit (`/admin/catch/[id]`) a listing;
+  the edit form can renew it for 24 hours.
+- **`/admin/properties`** — pending / approved / all listings. Approve, reject
+  or edit (`/admin/properties/[id]`) every field (including slug, price,
+  features, agent and approval state).
+- **`/admin/agents`** — activate, deactivate or edit (`/admin/agents/[id]`)
+  listing agents.
+- **`/admin/status`** — every outage / restored-supply report, with expiry and
+  a delete action (with confirmation).
+- **`/admin/enquiries`** — property enquiries inbox, newest first, filterable
+  by All / New / Contacted. Each card has a prefilled **WhatsApp reply** link
+  and a **Mark as contacted** action (`contacted_at`).
+- **`/admin/audit`** — audit trail of every approval, rejection, edit and
+  deletion made from `/admin`.
+
+**Authentication and route protection (Next.js 16 pattern)**
+
+- `/admin/login` emails a Supabase Auth magic link (rate-limited per hashed
+  IP). `/auth/confirm` exchanges the code / token hash for a session and
+  redirects to `/admin`.
+- `src/proxy.ts` (the Next.js 16 replacement for `middleware.ts`) runs only on
+  `/admin` routes. It refreshes the Supabase session cookies and
+  **optimistically** redirects anonymous visitors to `/admin/login` — it is
+  not the security boundary.
+- The secure check lives in the Data Access Layer
+  (`src/lib/admin/dal.ts`): `getAdminAuthState()` calls
+  `supabase.auth.getUser()` and reads the user's `profiles.role`, and
+  `requireAdminPage()` runs in the dashboard layout **and every admin page**.
+  `requireAdminAction()` runs at the top of **every server action**; the
+  service-role client is only created after that check succeeds.
+- Repeated reads from `profiles.role` are per-request cached (`React.cache`),
+  but every action re-verifies.
+
+**One-time Supabase setup**
+
+1. Run migrations `0001`–`0008` (see `supabase/migrations/`), including
+   `0008_admin.sql` (audit log, `property_enquiries.contacted_at`, RLS on
+   `profiles` and `rate_limits`, admin update policy on enquiries).
+2. In Supabase Auth → URL Configuration, add your site URL and the redirect
+   URL `https://<your-domain>/auth/confirm` (and
+   `http://localhost:3000/auth/confirm` for local development) to the allowed
+   redirect URLs. Set `NEXT_PUBLIC_SITE_URL` to your public origin.
+3. Sign in once on `/admin/login` with the email that should be admin. The
+   auth trigger creates a `profiles` row with role `user`; promote it in the
+   Supabase SQL editor:
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+4. Sign in again and open `/admin`.
+
+**Audit log**
+
+`public.audit_log` (migration `0008_admin.sql`) stores `actor_id`,
+`actor_email`, `action` (e.g. `fundi.approved`, `property.edited`),
+`entity_type`, `entity_id` (text, no foreign key, so entries survive deletes)
+and a JSONB `details` snapshot. It is readable by admins only via RLS; writes
+come from the service-role client inside the checked server actions.
+
+Without Supabase env vars the site still runs: `/admin*` redirects to
+`/admin/login?error=unconfigured`, which shows a setup notice instead of the
+dashboard.
+
 ## Data and security
 
 - Row Level Security on every table. The public reads approved rows only.
@@ -336,13 +418,18 @@ content; mock listings/suggestions in `src/lib/catch.ts` are likewise marked).
 - Votes and reports are rate-limited and tied to a hashed identifier.
 - Time-limited data (`expires_at`) is purged by Vercel Cron.
 - Phone numbers are normalised to `+254` format and used only for click-to-chat links.
+- Admin routes require Supabase Auth **and** `profiles.role = 'admin'`; the DAL
+  checks the role in every page and server action, and the service-role client
+  is only created after that check passes.
+- Admin mutations are recorded in `audit_log`, which is readable by admins only.
 
 ## Roadmap
 
 - [x] **Phase 1:** Foundation, auth, Fundi Finder
 - [x] **Phase 2:** Status Board and Transport Guide
 - [x] **Phase 3:** Catch Board
-- [ ] **Phase 4:** Villa Sync (iCal merge, owner dashboard)
+- [x] **Phase 4:** Admin dashboard (magic-link auth, moderation, enquiries inbox, audit log)
+- [ ] **Phase 5:** Villa Sync (iCal merge, owner dashboard)
 - [ ] **Later:** Swahili toggle, PWA install, featured/verified listings, M-Pesa payments
 
 ## Contributing
